@@ -11,12 +11,15 @@ const grid=shell.content.querySelector('#posters-grid')
 const template=grid.firstElementChild
 grid.replaceChildren()
 document.title='Todas as artes | Bereshit Designer'
-mountCatalogPage(`<main id="account-page">
-  <div class="account-heading"><h1>Todas as artes</h1></div>
+mountCatalogPage(`<main id="all-art" class="flex-1 min-w-0">
+  <div class="gallery-heading flex flex-col items-center gap-gutter-md text-center">
+    <h1 class="font-display text-headline-lg md:text-display-lg-mobile">Todas as artes</h1>
+    <p class="font-body text-label-sm text-muted-gray text-balance">Explore a biblioteca completa The Arts com cartazes e artes editáveis para cultos, eventos e ministérios.</p>
+  </div>
   ${shell.content.querySelector('#hero-search-form').outerHTML}
   <div class="gallery-filters">
-    <select aria-label="Categoria"><option value="">Todas as categorias</option></select>
-    <select aria-label="Acesso"><option value="">Todos os acessos</option><option value="premium">Pro</option><option value="free">Grátis</option></select>
+    <select aria-label="Categoria"><option value="">Todas as Categorias</option></select>
+    <select aria-label="Acesso"><option value="">Todos os Acessos</option><option value="premium">Pro</option><option value="free">Grátis</option></select>
     <select aria-label="Ordem"><option value="recent">Mais recentes</option><option value="oldest">Mais antigas</option></select>
   </div>
   <div id="gallery">Carregando…</div>

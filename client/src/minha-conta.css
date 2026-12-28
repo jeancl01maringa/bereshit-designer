@@ -33,7 +33,40 @@
  .account-panel :is(input,textarea) {font-size:16px}
  .account-heading {margin:24px auto}
 }
-#account-page #hero-search-form {margin:auto}
-.gallery-filters {display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0}
-.gallery-filters :is(select,button) {background:#16171d;color:#e2e6ef;border-radius:12px;padding:10px 14px;cursor:pointer;max-width:100%}
+#all-art {padding:24px 0 60px}
+[data-stitch-vh]:has(#all-art) {
+  background-image:radial-gradient(ellipse 48% 740px at 103% 50px,#7d49cc35,transparent),
+    radial-gradient(ellipse 35% 550px at 100% 600px,#248db729,transparent);
+}
+.gallery-heading {margin-bottom:22px}
+.gallery-heading h1 {
+  background:linear-gradient(90deg,#fff,#d8dce6 50%,#7e8494);
+  background-clip:text;color:transparent;
+}
+.gallery-heading p {max-width:370px}
+#all-art #hero-search-form {margin:auto}
+.gallery-filters {
+  display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;
+  margin:20px 0 32px;font:500 13px/18px Inter,sans-serif;
+}
+.gallery-filters :is(select,button) {
+  background-color:#0e0f13;color:#bfc3cf;border-radius:999px;padding:8px 16px;
+  cursor:pointer;max-width:100%;font:inherit;transition:background-color .16s,color .16s;
+}
+.gallery-filters select {
+  appearance:none;color-scheme:dark;padding-right:35px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23afb3bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-position:right 13px center;background-repeat:no-repeat;
+}
+.gallery-filters select:first-child {background-color:#17181d;color:#f3f4f8}
+.gallery-filters :is(select,button):hover {background-color:#202228;color:white}
+.gallery-filters select:has(option:checked:not(:first-child)) {color:#a9c2ff;background-color:#132048}
+.gallery-filters :focus-visible {outline:2px solid #7298ff;outline-offset:3px}
 .gallery-filters button:disabled {opacity:.4}
+#gallery .poster-card {border-radius:16px}
+@media(max-width:560px){
+  .gallery-filters:has(select) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 24px}
+  .gallery-filters select {width:100%;font-size:12px;padding:11px 26px 11px 12px;background-position:right 9px center}
+  .gallery-filters select:first-child {grid-column:1/-1}
+}
+@media(forced-colors:active){.gallery-heading h1 {color:CanvasText}}
