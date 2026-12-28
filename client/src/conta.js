@@ -34,7 +34,22 @@ export function mountAccount(){
   mountQuickNavigation(header)
   const dock = document.createElement('div')
   dock.className = 'mobile-dock'
-  dock.innerHTML = '<a href="/">Início</a><a href="/categorias">Categorias</a><a href="/?ferramenta=Letras%203D#novidades">Letras 3D</a><button type="button" aria-expanded="false">☰ Menu</button><div hidden></div>'
+  dock.setAttribute('role','navigation')
+  dock.setAttribute('aria-label','Navegação mobile')
+  dock.innerHTML = '<button type="button" aria-label="Todas as opções" aria-controls="mobile-options" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div id="mobile-options" hidden></div>'
+  const dockToggle = dock.firstElementChild
+  const shortcuts = {all:'/', letras3d:'/?ferramenta=Letras%203D#novidades', categorias:'/categorias', aplicativos:'/ferramentas'}
+  for (const [key,href] of Object.entries(shortcuts)) {
+    const original = document.querySelector('[data-rail-filter="'+key+'"]')
+    const icon = original?.querySelector('svg')
+    if (!icon) continue
+    const link = document.createElement('a')
+    link.href = href
+    link.setAttribute('aria-label', original.title)
+    link.append(icon.cloneNode(true))
+    if (link.pathname === location.pathname && link.search === location.search) link.setAttribute('aria-current','page')
+    dock.insertBefore(link,dockToggle)
+  }
   const dockMenu = dock.lastElementChild
   for (const link of document.querySelectorAll('nav[aria-label="Categorias rápidas"] a')) {
     const item = link.cloneNode(true)

@@ -196,3 +196,10 @@ header.mobile-search-visible #header-search-form{display:flex;position:absolute;
   .poster-card.poster-card>div{opacity:0;pointer-events:none}
   .poster-card.poster-card[data-touch-active]>div,.poster-card.poster-card:has(:focus-visible)>div{opacity:1;pointer-events:auto}
 }
+@media(max-width:767px){
+  .mobile-dock{justify-content:space-evenly;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .mobile-dock>a,.mobile-dock>button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;color:#b7bac5}
+  .mobile-dock svg{width:20px;height:20px}
+  .mobile-dock>[aria-current=page],.mobile-dock>button[aria-expanded=true]{color:#101115;background:#fafafa}
+  .mobile-dock>div[hidden]{display:none}
+}
