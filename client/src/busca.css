@@ -64,3 +64,10 @@
 @media(max-width:370px){
   #header-search-form .bd-trigger>span:first-child {display:none}
 }
+@media(max-width:767px){
+form.bd-search:not(#header-search-form){flex-direction:row;border-radius:999px;padding:5px 6px 5px 14px;gap:4px}
+form.bd-search:not(#header-search-form) .bd-controls{width:auto;flex:none}
+form.bd-search .bd-query>span{display:none}
+form.bd-search .bd-submit{font-size:0;gap:0;padding:9px}
+form.bd-search .bd-submit span{font-size:18px}
+}

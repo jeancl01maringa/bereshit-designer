@@ -55,7 +55,7 @@ for(const btn of all('.rail-btn')) btn.onclick=()=>{
   if(key==='aplicativos') return location.assign('/ferramentas')
   tool=normalize(btn.title);filter();scroll('novidades')
 }
-select('#categories-next-btn').onclick=()=>location.assign('/categorias')
+select('#categories-next-btn').onclick=()=>{ const row=select('#categories-grid'); if(innerWidth>=768)return location.assign('/categorias'); row.scrollTo({left:row.scrollLeft+row.clientWidth>=row.scrollWidth-2?0:row.scrollLeft+row.clientWidth*.8,behavior:'smooth'}) }
 select('[data-component-id="button-secondary"]').onclick=()=>location.assign('/auth/register')
 select('[data-component-id="button-primary"]').onclick=()=>location.assign('/auth/login')
 input.value=compact.value=params.get('busca')||''

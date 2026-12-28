@@ -170,3 +170,19 @@ header > nav.max-w-7xl a, .bd-flow-nav a { font-size:14px; line-height:20px; whi
   header > div.max-w-7xl > div { gap:4px; }
   header > div.max-w-7xl > div > :is(a,button) { padding-inline:8px; }
 }
+.mobile-dock,.mobile-all{display:none}
+@media(max-width:767px){
+#categories-grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px}
+#categories-grid>.category-card{flex:0 0 125px;scroll-snap-align:start}
+#categories-next-btn{display:flex;right:0;opacity:.9;pointer-events:auto}
+.mobile-all{display:block;align-self:flex-end;font-size:12px}
+#novidades h2{font-size:16px}#novidades h2+p{font-size:11px}
+.mobile-dock{position:fixed;bottom:0;inset-inline:0;z-index:55;display:flex;align-items:center;justify-content:space-around;background:#101115;border-top:1px solid #292a30;padding:0 6px env(safe-area-inset-bottom);color:white;font-size:12px}
+.mobile-dock>a,.mobile-dock>button{padding:15px 5px}
+.mobile-dock>div{position:absolute;bottom:100%;right:8px;display:grid;min-width:175px;background:#18191e;padding:10px;border-radius:14px}
+.mobile-dock>div a{padding:8px}
+body:has(.mobile-dock){padding-bottom:64px}
+#account-actions>a[aria-label="Aplicativos"]{display:none}
+header #header-search-form{display:none}
+header.mobile-search-visible #header-search-form{display:flex;position:absolute;top:100%;left:3%;width:94%;max-width:none;background:#17181d}
+}

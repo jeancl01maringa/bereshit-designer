@@ -30,7 +30,30 @@ function mountQuickNavigation(header){
 
 export function mountAccount(){
   const actions = document.getElementById('account-actions')
-  mountQuickNavigation(actions.closest('header'))
+  const header = actions.closest('header')
+  mountQuickNavigation(header)
+  const dock = document.createElement('div')
+  dock.className = 'mobile-dock'
+  dock.innerHTML = '<a href="/">Início</a><a href="/categorias">Categorias</a><a href="/?ferramenta=Letras%203D#novidades">Letras 3D</a><button type="button" aria-expanded="false">☰ Menu</button><div hidden></div>'
+  const menu = dock.lastElementChild
+  for (const link of document.querySelectorAll('nav[aria-label="Categorias rápidas"] a')) {
+    const item = link.cloneNode(true)
+    if (item.hash === '#novidades') item.href='/?ferramenta='+encodeURIComponent(item.textContent.trim())+'#novidades'
+    if (item.hash === '#inicio') item.href='/'
+    menu.append(item)
+  }
+  dock.querySelector('button').onclick = event => {
+    menu.hidden = !menu.hidden
+    event.currentTarget.setAttribute('aria-expanded',String(!menu.hidden))
+  }
+  document.body.append(dock)
+  let lastY = window.scrollY
+  window.addEventListener('scroll',()=>{
+    const y = window.scrollY
+    if (Math.abs(y-lastY)<5) return
+    header.classList.toggle('mobile-search-visible',y>140 && y<lastY)
+    lastY=y
+  },{passive:true})
   const guests = actions.querySelectorAll('button')
   const premium = actions.querySelector('a[href="/planos"]')
   const account = document.createElement('div')
