@@ -83,7 +83,7 @@ header a[href="/planos"][aria-current] { color:#ffb229; }
     }
   
 body{background:#050507;color:#f3f4f8;font-family:Inter,sans-serif}section{scroll-margin-top:90px}dialog::backdrop{background:#050507db}dialog{background:#111216;color:white;border-radius:16px;padding:16px;max-width:min(94vw,520px)}dialog img{max-height:74vh;object-fit:contain;margin:auto} dialog button{padding:8px 16px} @media(max-width:415px){header>div:first-child{padding-inline:12px;gap:6px}header a[href="#inicio"] span.font-headline{font-size:15px}header [data-component-id="button-primary"]{padding-inline:14px}}
-.category-card[aria-pressed=true]{outline:2px solid #6889ff}.poster-card:focus-within>div{opacity:1}@media(hover:none){.poster-card>div{opacity:1}}
+.category-card[aria-pressed=true]{outline:2px solid #6889ff}.poster-card:focus-within>div{opacity:1}
 
 /* Navegação ocupa a janela. O catálogo mantém a grade do Stitch. */
 #arte { max-width: 72rem; }
@@ -185,4 +185,14 @@ body:has(.mobile-dock){padding-bottom:64px}
 #account-actions>a[aria-label="Aplicativos"]{display:none}
 header #header-search-form{display:none}
 header.mobile-search-visible #header-search-form{display:flex;position:absolute;top:100%;left:3%;width:94%;max-width:none;background:#17181d}
+}
+@media(max-width:767px){
+  #categories-grid{scrollbar-width:none}
+  #categories-grid::-webkit-scrollbar{display:none;width:0;height:0}
+  #categories-next-btn{width:48px;height:48px;right:4px;top:50%;transform:translateY(-50%);opacity:1;background:#202127;box-shadow:0 2px 12px #0008}
+  #categories-next-btn span{font-size:30px}
+}
+@media(hover:none){
+  .poster-card.poster-card>div{opacity:0;pointer-events:none}
+  .poster-card.poster-card[data-touch-active]>div,.poster-card.poster-card:has(:focus-visible)>div{opacity:1;pointer-events:auto}
 }

@@ -30,3 +30,19 @@ export function createCard(template,p){
     if(!p.isPro&&p.licenseType!=='premium')card.querySelector('[title="Modelo Pro"]')?.remove()
     return card
 }
+
+let touchedCard
+let hideActions
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch') return
+  clearTimeout(hideActions)
+  touchedCard?.removeAttribute('data-touch-active')
+  touchedCard = event.target.closest('.poster-card')
+  touchedCard?.setAttribute('data-touch-active','')
+}, {passive:true})
+function scheduleHide(){
+  clearTimeout(hideActions)
+  hideActions = setTimeout(()=>touchedCard?.removeAttribute('data-touch-active'),1800)
+}
+document.addEventListener('pointerup',scheduleHide,{passive:true})
+document.addEventListener('pointercancel',scheduleHide,{passive:true})
