@@ -1,8 +1,35 @@
 import './conta.css'
 import {session,isPro} from './biblioteca.js'
 
+function mountQuickNavigation(header){
+  const nav = header.querySelector(':scope > nav')
+  if (!nav) return
+  let anchor = Math.max(0, window.scrollY)
+  function reveal(){
+    header.classList.remove('quick-nav-hidden')
+    anchor = Math.max(0, window.scrollY)
+  }
+  nav.addEventListener('focusin', reveal)
+  window.addEventListener('scroll', () => {
+    const y = Math.max(0, window.scrollY)
+    if (y <= 4 || nav.matches(':focus-within') && document.activeElement.matches(':focus-visible')) {
+      reveal()
+      return
+    }
+    const hidden = header.classList.contains('quick-nav-hidden')
+    // Track the last turning point so small trackpad movements accumulate.
+    anchor = hidden ? Math.max(y, anchor) : Math.min(y, anchor)
+    if (hidden && anchor - y >= 4) reveal()
+    else if (!hidden && y - anchor >= 10) {
+      header.classList.add('quick-nav-hidden')
+      anchor = y
+    }
+  }, {passive:true})
+}
+
 export function mountAccount(){
   const actions = document.getElementById('account-actions')
+  mountQuickNavigation(actions.closest('header'))
   const guests = actions.querySelectorAll('button')
   const premium = actions.querySelector('a[href="/planos"]')
   const account = document.createElement('div')

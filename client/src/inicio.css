@@ -102,11 +102,30 @@ header > .max-w-7xl { max-width: none; }
 #header-search-form { max-width: 42rem; }
 header { box-shadow: 0 1px #ffffff0a; }
 header > nav.max-w-7xl {
-  height:44px;
-  padding-top:4px;
   gap:clamp(24px,2.05vw,38px);
 }
 header > nav.max-w-7xl a { font-size:14px; line-height:20px; white-space:nowrap; }
+@media (min-width:768px) {
+  /* Compensate for the collapsed row to keep the feed and scrollbar stable. */
+  header:has(> nav.max-w-7xl) {
+    --quick-row:44px;
+    --collapse:0px;
+    margin-bottom:var(--collapse);
+  }
+  header.quick-nav-hidden:has(> nav.max-w-7xl) { --collapse:var(--quick-row); }
+  header > nav.max-w-7xl {
+    height:calc(var(--quick-row) - var(--collapse));
+    padding-top:4px;
+    overflow:clip;
+  }
+  header.quick-nav-hidden > nav.max-w-7xl { padding-top:0; opacity:0; pointer-events:none; }
+  header.quick-nav-hidden + .max-w-7xl > aside { top:64px; }
+  @media (prefers-reduced-motion:no-preference) {
+    header:has(> nav.max-w-7xl) { transition:margin-bottom .18s ease; }
+    header > nav.max-w-7xl { transition:height .18s ease,padding-top .18s ease,opacity .14s ease; }
+    header + .max-w-7xl > aside { transition:top .18s ease; }
+  }
+}
 @media (min-width:768px) and (max-width:1023px) {
   section { scroll-margin-top:168px; }
 }
