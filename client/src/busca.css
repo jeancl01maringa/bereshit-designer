@@ -35,8 +35,9 @@
 .bd-search .bd-list button>span:first-child {color:#999}
 .bd-search .bd-list button:hover {background:#ffffff0d}
 .bd-search .bd-list [aria-selected=true] {background:#ffffff0a;font-weight:600}
-.bd-search .bd-trigger>span:first-child,.bd-search .bd-list [aria-selected=true]>span:first-child {color:#1d5cff;font-variation-settings:'FILL' 1}
-.bd-search [aria-selected=true]::after {content:'';width:6px;height:6px;background:#1d5cff;border-radius:50%;margin-left:auto;flex:none}
+.bd-search .bd-trigger>span:first-child,.bd-search .bd-list [aria-selected=true]>span:first-child {color:#d8dce6;font-variation-settings:'FILL' 0}
+.bd-search .bd-trigger.bd-selected>span:first-child,.bd-search .bd-list .bd-selected>span:first-child {color:#1d5cff;font-variation-settings:'FILL' 1}
+.bd-search .bd-list .bd-selected::after {content:'';width:6px;height:6px;background:#1d5cff;border-radius:50%;margin-left:auto;flex:none}
 .bd-search small {display:block;padding:8px 14px;color:#bbb}
 #header-search-form.bd-search {flex:1;max-width:42rem;padding:4px 6px 4px 16px}
 #header-search-form .bd-query>span {font-size:18px}

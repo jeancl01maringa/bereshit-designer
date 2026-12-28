@@ -1,28 +1,9 @@
-import { mountSearch } from './busca.js'
-import './inicio.css'
-import layout from './inicio.html?raw'
+import { mountCatalogPage } from './catalog-shell.js'
 import detail from './arte.html?raw'
 
 const q = selector => document.querySelector(selector)
 const set = (selector, value) => { q(selector).textContent = value }
-q('#root').innerHTML = layout.replace(/<main\b[\s\S]*?<\/main>/, () => detail)
-const header = q('header')
-for (const a of header.querySelectorAll('a[href^="#"]')) {
-  a.href = a.hash === '#novidades'
-    ? '/?ferramenta=' + encodeURIComponent(a.textContent.trim()) + '#novidades'
-    : '/' + a.hash
-}
-const fileFormat = mountSearch([q('#header-search-form')])
-q('#header-search-form').onsubmit = event => {
-  event.preventDefault()
-  location.assign('/?busca=' + encodeURIComponent(q('#header-search-input').value.trim()) + '&formato=' + encodeURIComponent(fileFormat.value) + '#novidades')
-}
-header.querySelector('[data-component-id="button-secondary"]').onclick = () => location.assign('/auth/register')
-header.querySelector('[data-component-id="button-primary"]').onclick = () => location.assign('/auth/login')
-const shortcuts = {all:'/', categorias:'/categorias', aplicativos:'/ferramentas'}
-for (const btn of document.querySelectorAll('.rail-btn')) {
-  btn.onclick = () => location.assign(shortcuts[btn.dataset.railFilter] || '/?ferramenta='+encodeURIComponent(btn.title)+'#novidades')
-}
+mountCatalogPage(detail)
 const back = q('#arte a')
 if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
   back.onclick = event => {

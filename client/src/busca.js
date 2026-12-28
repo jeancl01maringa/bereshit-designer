@@ -97,6 +97,7 @@ export function mountSearch(forms, initial='all', change=()=>{}){
     document.addEventListener('focusin',outside)
     function paint(message=''){
       const selected = options.find(o=>o.value===value) || all
+      trigger.classList.toggle('bd-selected',selected!==all)
       trigger.firstElementChild.textContent = selected.symbol
       trigger.querySelector('.bd-label').textContent = selected.name
       trigger.setAttribute('aria-label','Filtrar por formato, '+selected.name)
@@ -107,6 +108,7 @@ export function mountSearch(forms, initial='all', change=()=>{}){
         b.tabIndex = -1
         b.setAttribute('role','option')
         b.setAttribute('aria-selected',String(option===selected))
+        b.classList.toggle('bd-selected',option===selected && option!==all)
         b.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true"></span><span></span>'
         b.firstElementChild.textContent = option.symbol
         b.lastElementChild.textContent = option.name
