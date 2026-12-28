@@ -88,18 +88,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/webhooks', async (_req,res) => {
     res.set('Cache-Control','private, no-store');
     try {
-      const {rows} = await pool.query('select provider, mime, content from public.webhook_provider_icons');
-      const icons = Object.fromEntries(rows.map(row=>[row.provider,
-        'data:'+row.mime+';base64,'+row.content.toString('base64')]));
+      const {rows} = await pool.query('select provider, mime, content, connected_at from public.webhook_provider_icons');
       // Never give an administrator a temporary preview hostname for payments.
       const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'bereshit-designer.vercel.app';
-      const providers = ['hotmart','cakto','kiwify','greenn'].map(id=>({
-        id, icon:icons[id] || null, url:'https://'+host+'/webhook/'+id,
-        enabled:false
+      const providers = rows.map(row=>({
+        id:row.provider, icon:'data:'+row.mime+';base64,'+row.content.toString('base64'),
+        url:'https://'+host+'/webhook/'+row.provider,
+        connected:!!row.connected_at, enabled:false
       }));
       res.json(providers);
     } catch {
       res.status(503).json({message:'Não foi possível consultar as plataformas.'});
+    }
+  });
+  app.put('/api/admin/webhooks/:provider', async (req,res) => {
+    if (!req.is('application/json') || typeof req.body?.connected !== 'boolean') return res.sendStatus(400);
+    try {
+      const {rows} = await pool.query(`
+        update public.webhook_provider_icons
+        set connected_at = case when $2::boolean then coalesce(connected_at,now()) else null end
+        where provider=$1 returning provider as id, connected_at is not null as connected
+      `,[req.params.provider,req.body.connected]);
+      if (!rows.length) return res.sendStatus(404);
+      res.json(rows[0]);
+    } catch {
+      res.sendStatus(503);
     }
   });
   // Capas públicas do catálogo. Os arquivos premium ficam separados.

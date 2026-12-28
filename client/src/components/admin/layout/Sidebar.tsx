@@ -192,7 +192,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
         },
         {
           id: "integracoes",
-          label: "Webhooks",
+          label: "Gateways",
           path: "/admin/configuracoes/integracoes",
           icon: <Webhook className="h-4 w-4" />,
         }

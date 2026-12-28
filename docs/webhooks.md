@@ -22,4 +22,6 @@ Manter uma URL HTTPS estável por provedor, com POST em `/webhook/hotmart` e `/w
 
 ## Ícones
 
-A tabela `public.webhook_provider_icons` armazena os arquivos e suas URLs de origem. O painel lê as quatro imagens em uma consulta autenticada. Para outro ambiente, preencher a tabela com os arquivos oficiais de [Hotmart](https://hotmart.com/static/app-hotmart-next/images/hotmart-new-logo.svg), [Cakto](https://www.cakto.com.br/favicon.svg), [Kiwify](https://kiwify.com.br/_astro/logo.Bi70aw49.svg) e [Greenn](https://greenn.com.br/assets/favicon-greenn-128.png).
+A tabela `public.webhook_provider_icons` armazena os 12 SVGs e as URLs de origem. O painel recebe os ícones em uma consulta autenticada. Ao migrar de ambiente, transferir os campos `provider`, `mime`, `content` e `source_url` junto com o esquema. Algumas marcas fornecem o símbolo dentro do logotipo completo.
+
+A aba Conectados lista os gateways que o administrador vinculou ao painel por meio de `connected_at`. Esse campo é independente do recebimento financeiro. A ativação exige um adaptador validado e uma entrega de teste do provedor. Não usar o vínculo local como autorização de acesso.
