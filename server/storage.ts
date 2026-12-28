@@ -2636,6 +2636,7 @@ export class DatabaseStorage implements IStorage {
         SELECT 
           id, title, description, image_url, unique_code, category_id, status,
           (SELECT c.name FROM categories c WHERE c.id = posts.category_id) AS category_name,
+          author_name, (SELECT count(*)::int FROM post_likes l WHERE l.post_id=posts.id) AS like_count,
           created_at, published_at, formato, group_id, titulo_base,
           is_pro, license_type, canva_url, formato_data, tags, formats,
           format_data, is_visible, user_id, views, downloads
@@ -2662,6 +2663,8 @@ export class DatabaseStorage implements IStorage {
           uniqueCode: item.unique_code,
           categoryId: item.category_id,
           categoryName: item.category_name,
+          authorName: item.author_name,
+          likeCount: item.like_count,
           userId: item.user_id,
           status: item.status,
           createdAt: new Date(item.created_at),

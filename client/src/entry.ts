@@ -1,2 +1,3 @@
-if (location.pathname === '/') import('./inicio.js');
+if (/^\/(artes?|preview)\/[^/]+\/?$/.test(location.pathname)) import('./arte.js');
+else if (location.pathname === '/') import('./inicio.js');
 else import('./main');

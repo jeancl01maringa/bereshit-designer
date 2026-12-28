@@ -23,6 +23,17 @@ body{background:#050507;color:#f3f4f8;font-family:Inter,sans-serif}section{scrol
 .category-card[aria-pressed=true]{outline:2px solid #6889ff}.poster-card:focus-within>div{opacity:1}@media(hover:none){.poster-card>div{opacity:1}}
 
 /* Navegação ocupa a janela. O catálogo mantém a grade do Stitch. */
+#arte { max-width: 72rem; }
+#arte h1 { overflow-wrap: anywhere; }
+#arte button[aria-pressed="true"] { color: #6889ff; }
+#arte button:disabled { cursor: default; }
+#arte .format-option-btn { min-width: 0; }
+@media (max-width: 639px) {
+  #arte section > div:last-child { padding: 16px; min-width: 0; }
+  #arte .grid-cols-2 { column-gap: 8px; }
+  #arte .grid-cols-2 > div { flex-wrap: wrap; }
+  #arte .grid-cols-3 button { flex-direction: column; padding-inline: 2px; font-size: 12px; }
+}
 header > .max-w-7xl { max-width: none; }
 #header-search-form, #header-search-input { min-width: 0; }
 #header-search-form { max-width: 42rem; }

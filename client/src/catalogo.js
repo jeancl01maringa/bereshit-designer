@@ -52,32 +52,30 @@ for(const btn of all('.rail-btn')) btn.onclick=()=>{
 select('#categories-next-btn').onclick=()=>location.assign('/categorias')
 select('[data-component-id="button-secondary"]').onclick=()=>location.assign('/auth/register')
 select('[data-component-id="button-primary"]').onclick=()=>location.assign('/auth/login')
-const preview=document.createElement('dialog')
-preview.innerHTML='<form method="dialog"><button aria-label="Fechar prévia">Fechar ×</button></form><img alt="">'
-document.body.append(preview)
+const params=new URLSearchParams(location.search)
+input.value=compact.value=params.get('busca')||''
+tool=normalize(params.get('ferramenta')||'')
+if(input.value||tool) scroll('novidades')
 function prepare(){
   for (const card of grid.children) {
     const img=card.querySelector('img')
-    img.tabIndex=0
-    img.setAttribute('role','button')
-    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
-    card.onclick=e=>{
-      if(e.target.closest('button'))return
-      preview.querySelector('button').textContent='Fechar ×'
-      let caption=preview.querySelector('p')
-      if(!caption){caption=document.createElement('p');preview.append(caption)}
-      caption.textContent=card.dataset.title
-      const full=preview.querySelector('img')
-      full.src=img.src;full.alt=img.alt;preview.showModal()
-    }
+    const link=document.createElement('a')
+    link.className='block w-full h-full focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bellator-glow'
+    const slug=normalize(card.dataset.title).replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+    link.href='/artes/'+card.dataset.id+'-'+slug
+    img.replaceWith(link)
+    link.append(img)
+    card.querySelector('[title="Modelo Pro"]')?.classList.add('pointer-events-none')
     for(const btn of card.querySelectorAll('button')){
-      const key='bereshit:'+btn.ariaLabel+':'+(card.dataset.id||img.getAttribute('src'))
+      const key='bereshit:'+btn.getAttribute('aria-label')+':'+card.dataset.id
       function render(active){
         btn.setAttribute('aria-pressed',String(active))
         btn.firstElementChild.style.fontVariationSettings=active?"'FILL' 1":"'FILL' 0"
         btn.style.color=active?'#6889ff':''
       }
-      try{render(localStorage.getItem(key)==='1')}catch{render(false)}
+      const restore=()=>{try{render(localStorage.getItem(key)==='1')}catch{render(false)}}
+      restore()
+      btn.addEventListener('restore-state',restore)
       btn.onclick=()=>{
         const active=btn.getAttribute('aria-pressed')!=='true'
         render(active)
@@ -87,7 +85,12 @@ function prepare(){
   }
   filter()
 }
+// Os dez cartões da referência seguem a ordem do catálogo inicial.
+Array.from(grid.children).forEach((card,index)=>{card.dataset.id=String(index+1)})
 prepare()
+window.addEventListener('pageshow',event=>{
+  if(event.persisted) grid.querySelectorAll('button').forEach(btn=>btn.dispatchEvent(new Event('restore-state')))
+})
 async function loadCatalog(){
   if(location.protocol==='file:') return
   const response=await fetch('/api/posts/visible')
@@ -118,6 +121,6 @@ async function loadCatalog(){
       })
     }
     grid.replaceChildren(...cards);prepare()
-  }
+  }else{grid.replaceChildren();filter()}
 }
 loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.'))

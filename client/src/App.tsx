@@ -10,7 +10,13 @@ import CategoryDetailPage from "@/pages/CategoryDetailPage";
 import VideoClasses from "@/pages/VideoClasses";
 import More from "@/pages/More";
 import ArtworkDetail from "@/pages/ArtworkDetail";
-import ArtDetailPage from "@/pages/ArtDetailPage";
+import { useEffect } from "react";
+
+function ArtDetailPage() {
+  // Navegações internas do Wouter também usam a entrada compartilhada do catálogo.
+  useEffect(() => window.location.reload(), []);
+  return null;
+}
 import AuthPage from "@/pages/auth-page";
 import LoguinPage from "@/pages/loguin-page";
 import ImageUploadDemo from "@/pages/ImageUploadDemo";
