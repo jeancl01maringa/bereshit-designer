@@ -1,0 +1,39 @@
+#account-page {flex:1;min-width:0;padding:12px 0 60px;font:500 13px/1.5 Inter,sans-serif;color:#f2f4fa}
+#account-page nav {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#account-page nav a,.account-primary {display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:32px;color:#adb2bf;transition:background .18s}
+#account-page nav a:hover {background:#121318;color:white}
+#account-page nav a[aria-current] {color:#fff;background:#1c1e26}
+#account-page nav span {font-size:17px}
+.account-heading {margin:36px auto 26px;text-align:center}
+.account-heading h1 {font:700 28px/1.2 Inter,sans-serif;letter-spacing:-.03em;background:linear-gradient(115deg,#fff,#858b9d);width:fit-content;margin:auto;color:transparent;background-clip:text}
+#account-page p {color:#a5abba;margin-top:7px;font-weight:400}
+.account-panel,.account-empty,.account-author {padding:clamp(20px,4vw,34px);border-radius:22px;background:#0c0d10;border:1px solid #1c1e25;max-width:620px;margin:auto;display:grid;gap:20px;overflow-wrap:anywhere}
+.account-panel label {display:grid;gap:7px;min-width:0}
+.account-panel :is(input,textarea) {display:block;width:100%;min-width:0;background:#14151b;color:white;border:1px solid #252730;padding:11px 14px;border-radius:12px;font:400 14px/1.45 Inter,sans-serif}
+.account-panel input:read-only:not([type=file]) {color:#9ea5b7}
+.account-panel input::file-selector-button {color:#dbe4ff;margin-right:10px;cursor:pointer}
+.account-panel :is(input,textarea):focus {outline:2px solid #3469ff}
+.account-panel dl {display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 0;border-block:1px solid #22242c}
+.account-panel dd {text-align:right}
+.account-panel dt,.account-submit output {color:#adb2bf}
+.account-primary {background:linear-gradient(110deg,#0015ff,#1e6bff);color:white;font-weight:600;padding-inline:22px;justify-self:start}
+.account-primary:hover {filter:brightness(1.17)}
+.account-primary:disabled {opacity:.6}
+.identity,.account-submit,.account-author {display:flex;align-items:center;gap:16px}
+.account-submit {flex-wrap:wrap}
+.identity h2 {font-size:18px;font-weight:650;letter-spacing:-.025em}
+.identity .bd-avatar {flex:none;width:58px;height:58px;font-size:22px}
+.identity>.material-symbols-outlined,.account-empty>span {font-size:30px;color:#8babff;padding:14px;background:#132048;border-radius:50%}
+.account-empty {justify-items:center;text-align:center;padding-block:54px}
+.account-empty .account-primary {justify-self:center}
+.account-author {padding:14px 20px;margin:0 0 20px;max-width:none}
+@media(max-width:640px){
+ #account-page nav {gap:4px}
+ #account-page nav a {font-size:12px;padding:8px;gap:4px}
+ .account-panel :is(input,textarea) {font-size:16px}
+ .account-heading {margin:24px auto}
+}
+#account-page #hero-search-form {margin:auto}
+.gallery-filters {display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0}
+.gallery-filters :is(select,button) {background:#16171d;color:#e2e6ef;border-radius:12px;padding:10px 14px;cursor:pointer;max-width:100%}
+.gallery-filters button:disabled {opacity:.4}

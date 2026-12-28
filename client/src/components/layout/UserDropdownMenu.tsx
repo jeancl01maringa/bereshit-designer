@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   User,
+  Lock,
   LogOut,
   CreditCard,
   Clock,
@@ -14,15 +15,8 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
 import { useSupportNumber } from '@/hooks/use-support-number';
 
-interface UserPlan {
-  planName: string;
-  periodo: string;
-  valor: string;
-  isActive: boolean;
-}
 
 interface UserDropdownMenuProps {
   isOpen: boolean;
@@ -34,12 +28,6 @@ export function UserDropdownMenu({ isOpen, onClose }: UserDropdownMenuProps) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const { whatsappUrl } = useSupportNumber();
-
-  // Buscar informações do plano do usuário
-  const { data: userPlan, isLoading: planLoading } = useQuery<UserPlan>({
-    queryKey: ["/api/user/plan"],
-    enabled: !!user && isOpen,
-  });
 
   if (!isOpen || !user) return null;
 
@@ -112,7 +100,7 @@ export function UserDropdownMenu({ isOpen, onClose }: UserDropdownMenuProps) {
               <Crown className="w-4 h-4 text-muted-foreground" />
               <p className="font-medium text-sm text-foreground">Planos ativos</p>
             </div>
-            {(user?.tipo === 'premium' || (userPlan && userPlan.planName !== 'Plano Gratuito')) ? (
+            {user.tipo === 'premium' ? (
               <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-gradient-to-r from-[#8C8261] to-[#FFFFFF] text-[#121212] tracking-wider uppercase">
                 Premium Pro
               </span>
@@ -182,6 +170,11 @@ export function UserDropdownMenu({ isOpen, onClose }: UserDropdownMenuProps) {
             >
               <Users className="w-4 h-4 text-muted-foreground" />
               <p className="font-medium text-sm text-foreground">Seguindo</p>
+            </button>
+          </li>
+          <li>
+            <button className="w-full px-5 py-2.5 flex items-center gap-3 text-sm" onClick={()=>handleClick('/senha')}>
+              <Lock className="w-4 h-4"/>Alterar senha
             </button>
           </li>
         </ul>

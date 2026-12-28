@@ -1,3 +1,4 @@
+import {bind} from './biblioteca.js'
 import { fileTypes } from './busca.js'
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 export function prepareCards(grid){
@@ -11,20 +12,7 @@ export function prepareCards(grid){
     link.append(img)
     card.querySelector('[title="Modelo Pro"]')?.classList.add('pointer-events-none')
     for(const btn of card.querySelectorAll('button')){
-      const key='bereshit:'+btn.getAttribute('aria-label')+':'+card.dataset.id
-      function render(active){
-        btn.setAttribute('aria-pressed',String(active))
-        btn.firstElementChild.style.fontVariationSettings=active?"'FILL' 1":"'FILL' 0"
-        btn.style.color=active?'#6889ff':''
-      }
-      const restore=()=>{try{render(localStorage.getItem(key)==='1')}catch{render(false)}}
-      restore()
-      btn.addEventListener('restore-state',restore)
-      btn.onclick=()=>{
-        const active=btn.getAttribute('aria-pressed')!=='true'
-        render(active)
-        try{localStorage.setItem(key,active?'1':'0')}catch{}
-      }
+      bind(btn,btn.classList.contains('fav-btn')?'like':'save',Number(card.dataset.id))
     }
   }
 }

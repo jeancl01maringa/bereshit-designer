@@ -1,3 +1,4 @@
+import {bind,api,user,isPro} from './biblioteca.js'
 import { mountCatalogPage } from './catalog-shell.js'
 import detail from './arte.html?raw'
 
@@ -15,21 +16,6 @@ if (document.referrer && new URL(document.referrer).origin === location.origin &
 const premium = p => p.isPro || p.licenseType === 'premium'
 const format = p => (p.formato || 'Cartaz').toUpperCase()
 const url = p => '/artes/'+p.id+'-'+p.title.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
-function toggleAction(selector, label, id) {
-  const btn = q(selector)
-  const key = 'bereshit:'+label+' arte:'+id
-  function paint(active) {
-    btn.setAttribute('aria-pressed', String(active))
-    btn.firstElementChild.style.fontVariationSettings = active ? "'FILL' 1" : "'FILL' 0"
-    btn.lastElementChild.textContent = active ? (label==='Salvar' ? 'Salvo' : 'Favoritado') : label
-  }
-  try { paint(localStorage.getItem(key)==='1') } catch { paint(false) }
-  btn.onclick = () => {
-    const active = btn.getAttribute('aria-pressed')!=='true'
-    paint(active)
-    try { localStorage.setItem(key,active?'1':'0') } catch {}
-  }
-}
 q('#action-share-btn').onclick = async () => {
   try {
     if (navigator.share) return await navigator.share({title:document.title,url:location.href})
@@ -114,11 +100,20 @@ function render(p,posts) {
     action.firstElementChild.textContent='download'
     action.lastElementChild.textContent='Baixar '+type
   }
-  if(premium(p)){
+  const baseLabel=action.lastElementChild.textContent
+  const baseIcon=action.firstElementChild.textContent
+  function access(){
+    action.disabled=premium(p) && user===undefined
+    action.lastElementChild.textContent=baseLabel
+    action.firstElementChild.textContent=baseIcon
+    if(premium(p) && !isPro(user) && !user?.isAdmin){
     action.firstElementChild.textContent='crown'
     action.lastElementChild.textContent='Ver planos Premium'
     action.onclick=()=>location.assign('/planos')
-  } else if(canva) action.onclick=()=>window.open(p.canvaUrl,'_blank','noopener,noreferrer')
+  } else if(canva) action.onclick=()=>{
+    if(user)api('edit/'+p.id,'PUT',{active:true}).catch(()=>console.warn('Histórico indisponível'))
+    window.open(p.canvaUrl,'_blank','noopener,noreferrer')
+  }
   else action.onclick=()=>{
     const download=new URL(p.imageUrl,location.origin)
     if(download.protocol!=='https:' && download.origin!==location.origin)return
@@ -129,9 +124,18 @@ function render(p,posts) {
     a.download=file
     a.click()
   }
+  }
+  access()
+  document.addEventListener('librarychange',access)
   variants(p,posts)
-  toggleAction('#action-favorite-btn','Favoritar',p.id)
-  toggleAction('#action-save-btn','Salvar',p.id)
+  bind(q('#action-favorite-btn'),'like',p.id)
+  bind(q('#action-save-btn'),'save',p.id)
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+  if(p.userId){
+    const follow=document.createElement('button')
+    q('#artist').parentElement.parentElement.append(follow)
+    bind(follow,'follow',p.userId)
+  }
   q('#loading').hidden=true
   q('#arte section').hidden=false
 }

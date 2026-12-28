@@ -46,14 +46,7 @@ import MonetizacaoPage from "@/pages/admin/gerenciamento/MonetizacaoPage";
 import SuportePage from "@/pages/admin/configuracoes/SuportePage";
 import PersonalizarPage from "@/pages/admin/configuracoes/PersonalizarPage";
 import IntegracoesPage from "@/pages/admin/configuracoes/IntegracoesPage";
-import ProfilePage from "@/pages/account/ProfilePage";
-import CurtidasPage from "@/pages/account/CurtidasPage";
-import SalvosPage from "@/pages/account/SalvosPage";
-import SeguindoPage from "@/pages/account/SeguindoPage";
-import EdicoesRecentesPage from "@/pages/account/EdicoesRecentesPage";
-import AssinaturaPage from "@/pages/account/AssinaturaPage";
 import PublicProfilePage from "@/pages/ProfilePage";
-import TodasArtes from "@/pages/TodasArtesOptimized";
 import AssinaturasPage from "@/pages/admin/AssinaturasPage";
 import CursosPage from "@/pages/admin/CursosPage";
 import AdminModulosPage from "@/pages/admin/ModulosPage";
@@ -99,7 +92,7 @@ function Router() {
       <Route path="/cursos/:courseId/aula/:lessonId">
         <ProtectedRoute path="/cursos/:courseId/aula/:lessonId" component={LessonViewPage} />
       </Route>
-      <Route path="/todas-artes" component={TodasArtes} />
+      <Route path="/todas-artes" component={CatalogPage} />
       <Route path="/demo/upload" component={ImageUploadDemo} />
       <Route path="/demo/sharing" component={SocialSharingDemo} />
 
@@ -107,24 +100,13 @@ function Router() {
       <Route path="/autor/:id" component={PublicProfilePage} />
 
       {/* Rotas de Conta do Usuário */}
-      <Route path="/perfil">
-        <ProtectedRoute path="/perfil" component={ProfilePage} requireAdmin={false} />
-      </Route>
-      <Route path="/curtidas">
-        <ProtectedRoute path="/curtidas" component={CurtidasPage} requireAdmin={false} />
-      </Route>
-      <Route path="/salvos">
-        <ProtectedRoute path="/salvos" component={SalvosPage} requireAdmin={false} />
-      </Route>
-      <Route path="/seguindo">
-        <ProtectedRoute path="/seguindo" component={SeguindoPage} requireAdmin={false} />
-      </Route>
-      <Route path="/edicoes-recentes">
-        <ProtectedRoute path="/edicoes-recentes" component={EdicoesRecentesPage} requireAdmin={false} />
-      </Route>
-      <Route path="/assinatura">
-        <ProtectedRoute path="/assinatura" component={AssinaturaPage} requireAdmin={false} />
-      </Route>
+      <Route path="/perfil" component={CatalogPage} />
+      <Route path="/assinatura" component={CatalogPage} />
+      <Route path="/curtidas" component={CatalogPage} />
+      <Route path="/salvos" component={CatalogPage} />
+      <Route path="/seguindo" component={CatalogPage} />
+      <Route path="/edicoes-recentes" component={CatalogPage} />
+      <Route path="/senha" component={CatalogPage} />
 
       {/* Rotas Administrativas */}
       <Route path="/admin/postagens">
@@ -205,7 +187,7 @@ function App() {
   const isAdminPage = location.startsWith("/admin");
   
   const showHeaderFooter = !isAuthPage && !isAdminPage && !location.startsWith("/loguin") &&
-    !/^\/(?:planos|ferramentas|aplicativos|categorias(?:\/[^/]+)?|(?:artes?|preview)\/[^/]+)?\/?$/.test(location);
+    !/^\/(?:todas-artes|perfil|assinatura|curtidas|salvos|seguindo|edicoes-recentes|senha|planos|ferramentas|aplicativos|categorias(?:\/[^/]+)?|(?:artes?|preview)\/[^/]+)?\/?$/.test(location);
 
   // Facebook Pixel - tracking automático de páginas
   usePixelPageTracking();

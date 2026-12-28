@@ -20,3 +20,8 @@ header:has(#account-links:not([hidden])) #header-search-form { z-index:0 }
 @media(min-width:1024px) and (max-width:1249px){
   .bd-account .bd-name { max-width:74px }
 }
+.poster-card>div:has([aria-pressed=true]) {opacity:1}
+[data-reaction=like][aria-pressed=true] {color:#ff6589!important}
+[data-reaction=save][aria-pressed=true] {color:#7298ff!important}
+[data-reaction=follow] {margin-left:auto;padding:8px 15px;background:#1b1d23;border-radius:24px;font:600 13px Inter,sans-serif}
+[data-reaction=follow][aria-pressed=true] {color:#91abff;background:#132048}

@@ -28,7 +28,7 @@ export async function hashPassword(password: string) {
   return `${buf.toString("hex")}.${salt}`;
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+export async function comparePasswords(supplied: string, stored: string) {
   try {
     console.log("Comparando senha fornecida com hash armazenado");
 
@@ -258,6 +258,7 @@ export function setupAuth(app: Express) {
   });
 
   app.get("/api/user", async (req, res) => {
+    res.set('Cache-Control','private, no-store');
     if (!req.isAuthenticated()) return res.status(401).json({ message: "Não autenticado" });
 
     try {
@@ -280,7 +281,6 @@ export function setupAuth(app: Express) {
         password: undefined // Remover a senha por segurança
       };
 
-      console.log("USER DATA ATUALIZADO:", JSON.stringify(safeUser));
 
       res.json(safeUser);
     } catch (error) {

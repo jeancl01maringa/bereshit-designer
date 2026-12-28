@@ -1,4 +1,5 @@
 import './conta.css'
+import {session,isPro} from './biblioteca.js'
 
 export function mountAccount(){
   const actions = document.getElementById('account-actions')
@@ -16,12 +17,13 @@ export function mountAccount(){
     <div id="account-links" hidden>
       <strong></strong>
       <a href="/admin" hidden>Painel administrativo</a>
-      <a href="/perfil">Meu perfil</a>
+      <a href="/perfil">Minha conta</a>
       <a href="/assinatura">Minha assinatura</a>
-      <a href="/edicoes-recentes">Edições recentes</a>
       <a href="/curtidas">Curtidas</a>
       <a href="/salvos">Salvos</a>
       <a href="/seguindo">Seguindo</a>
+      <a href="/edicoes-recentes">Edições recentes</a>
+      <a href="/senha">Alterar senha</a>
       <button type="button">Sair da conta</button>
       <small role="alert" hidden>Não foi possível sair. Tente novamente.</small>
     </div>`
@@ -45,14 +47,14 @@ export function mountAccount(){
   function show(user){
     actions.setAttribute('aria-busy','false')
     guests.forEach(b=>b.hidden=!!user)
-    premium.hidden = !!user?.tipo && user.tipo!=='free'
+    premium.hidden = isPro(user)
     account.hidden = !user
     menu.querySelector('a[href="/admin"]').hidden = !user?.isAdmin
-    if (!user) { toggle(false); return }
+    if (!user) { toggle(false); session(null); return }
     const name = user.username?.trim() || 'Minha conta'
     trigger.querySelector('.bd-name').textContent = name.split(/\s+/)[0]
     trigger.setAttribute('aria-label','Menu da conta de '+name)
-    menu.querySelector('strong').textContent = name
+    menu.querySelector('strong').textContent = name+(isPro(user)?' · Pro':'')
     avatar.textContent = name.slice(0,1).toUpperCase()
     if(user.profileImage){
       const photo = new Image()
@@ -62,6 +64,7 @@ export function mountAccount(){
       photo.src = user.profileImage
       avatar.append(photo)
     }
+    session(user)
   }
   let revision = 0
   async function refresh(){

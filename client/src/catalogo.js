@@ -73,12 +73,7 @@ grid.addEventListener('click',event=>{
   }},'')
 })
 function prepare(){prepareCards(grid);filter()}
-// Os dez cartões da referência seguem a ordem do catálogo inicial.
-Array.from(grid.children).forEach((card,index)=>{card.dataset.id=String(index+1)})
-prepare()
-window.addEventListener('pageshow',event=>{
-  if(event.persisted) grid.querySelectorAll('button').forEach(btn=>btn.dispatchEvent(new Event('restore-state')))
-})
+grid.replaceChildren()
 async function loadCatalog(){
   if(location.protocol==='file:') return
   const response=await fetch('/api/posts/visible')
@@ -103,7 +98,7 @@ async function loadCatalog(){
     grid.replaceChildren(...cards);prepare()
   }else{grid.replaceChildren();filter()}
 }
-loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.')).finally(()=>{
+loadCatalog().catch(()=>console.warn('Catálogo indisponível.')).finally(()=>{
   if(!previous && (input.value||tool||format.value!=='all'))scroll('novidades')
   if(previous) requestAnimationFrame(()=>window.scrollTo({top:previous.y,behavior:'instant'}))
 })

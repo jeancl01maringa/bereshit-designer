@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertArtworkSchema, insertCategorySchema, insertPostSchema, insertPlanSchema, insertTagSchema, type InsertPost, type InsertPlan, type InsertTag } from "@shared/schema";
 import { setupAuth, hashPassword } from "./auth";
+import { account } from "./account";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -69,6 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // As integrações de pagamento dependem da validação de assinatura de cada provedor.
   app.use('/webhook', (_req,res) => res.status(503).json({message:'Integração em configuração'}));
   setupAuth(app);
+  app.use('/api/account', account);
   app.use('/api/admin', (req,res,next) => {
     if (!req.isAuthenticated() || !req.user?.isAdmin) return res.sendStatus(403);
     next();
