@@ -8,7 +8,7 @@ import { useMobileMenu } from "@/hooks/use-mobile-menu";
 import { ProfileMobileNav } from "@/components/layout/ProfileMobileNav";
 import { useAuth } from "@/hooks/use-auth";
 import { useSupportNumber } from "@/hooks/use-support-number";
-import { usePlatformLogo } from "@/hooks/use-platform-logo";
+import BereshitLogo from "@/components/BereshitLogo";
 import {
   User,
   LogOut,
@@ -35,67 +35,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const Logo = () => {
-  const { logoUrl, hasCustomLogo, isLoading } = usePlatformLogo();
-
-  // Se ainda está carregando, não mostra nada para evitar flash do logo padrão
-  if (isLoading) {
-    return (
-      <div className="flex items-center">
-        <Link href="/" className="flex items-center">
-          <div className="h-8 md:h-8 w-32 md:w-40 bg-transparent" />
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center">
-      <Link href="/" className="flex items-center">
-        {hasCustomLogo ? (
-          <img
-            src={logoUrl}
-            alt="Logo da Plataforma"
-            className="h-6 md:h-7 w-auto max-w-[120px] md:max-w-[150px] object-contain"
-            style={{
-              imageRendering: 'crisp-edges',
-              filter: 'contrast(1.1) brightness(1.05)'
-            }}
-            onError={(e) => {
-              // Em caso de erro, mostra o logo padrão
-              const target = e.target as HTMLImageElement;
-              target.style.display = 'none';
-              const fallback = document.createElement('div');
-              fallback.className = 'flex items-center';
-              fallback.innerHTML = `
-                <svg class="h-5 md:h-7 w-5 md:w-7 text-[#AA5E2F]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" />
-                  <path d="M8 12a4 4 0 108 0 4 4 0 00-8 0z" stroke="currentColor" stroke-width="2" fill="none" />
-                </svg>
-                <span class="ml-2 font-bold text-sm md:text-lg lg:text-xl">
-                  <span class="text-[#1D1D1D]">Design</span><span class="text-primary">Cup</span>
-                </span>
-              `;
-              target.parentNode?.appendChild(fallback);
-            }}
-          />
-        ) : (
-          <div className="flex items-center">
-            <svg className="h-6 md:h-6 w-6 md:w-6 text-primary" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" />
-              <path d="M8 12a4 4 0 108 0 4 4 0 00-8 0z" stroke="currentColor" strokeWidth="2" fill="none" />
-            </svg>
-            <span className="ml-2 font-bold text-sm md:text-base lg:text-lg">
-              <span className="text-foreground">Design</span><span className="text-primary">Cup</span>
-            </span>
-          </div>
-        )}
-      </Link>
-    </div>
-  );
-};
-
-
+const Logo = () => <a href="/" className="flex items-center"><BereshitLogo small /></a>;
 
 const NavLinks = () => {
   const [location] = useLocation();
@@ -134,20 +74,11 @@ const NavLinks = () => {
 };
 
 const UserMenu = () => {
-  const { user, logoutMutation } = useAuth();
+  const { user, logoutMutation, isLoading } = useAuth();
   const [location, navigate] = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Debug para verificar a propriedade isAdmin
-  console.log("[HEADER] UserMenu renderizado");
-  if (user) {
-    console.log("[HEADER] User object:", user);
-    console.log("[HEADER] isAdmin:", user.isAdmin);
-    console.log("[HEADER] Tipo do isAdmin:", typeof user.isAdmin);
-  } else {
-    console.log("[HEADER] Usuário não está logado");
-  }
-
+  if (isLoading) return null;
   if (!user) {
     return (
       <div className="hidden md:flex items-center gap-1.5">
@@ -164,7 +95,7 @@ const UserMenu = () => {
           variant="ghost"
           size="sm"
           className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 rounded-lg px-3 py-1.5 h-8 text-xs"
-          onClick={() => navigate("/loguin/cadastro")}
+          onClick={() => navigate("/auth/register")}
         >
           <UserPlus className="h-3.5 w-3.5" />
           <span>Cadastre-se</span>
@@ -173,7 +104,7 @@ const UserMenu = () => {
           variant="outline"
           size="sm"
           className="flex items-center gap-1.5 bg-muted/30 border-border hover:bg-muted text-foreground transition-all duration-200 rounded-lg px-4 py-1.5 h-8 text-xs"
-          onClick={() => navigate("/loguin")}
+          onClick={() => navigate("/auth/login")}
         >
           <LogIn className="h-3.5 w-3.5" />
           <span>Entrar</span>
@@ -263,10 +194,11 @@ const UserMenu = () => {
 
 // Novo componente para mobile header
 const MobileUserMenu = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [, navigate] = useLocation();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
+  if (isLoading) return null;
   if (!user) {
     return (
       <div className="flex md:hidden items-center gap-2">
@@ -274,7 +206,7 @@ const MobileUserMenu = () => {
           variant="default"
           size="lg"
           className="flex items-center gap-2 bg-[#191c2c] hover:bg-[#14182a] text-white px-4 py-2 text-sm rounded-full min-h-[44px]"
-          onClick={() => navigate("/loguin")}
+          onClick={() => navigate("/auth/login")}
         >
           <LogIn className="h-5 w-5" />
           <span>Entrar</span>
@@ -563,7 +495,7 @@ export default function Header() {
         {/* Layout Desktop - melhor distribuição de espaço */}
         <div className="hidden md:flex items-center w-full">
           {/* Logo - posicionado à esquerda */}
-          <div className="flex-shrink-0 w-32">
+          <div className="flex-shrink-0">
             <Logo />
           </div>
 

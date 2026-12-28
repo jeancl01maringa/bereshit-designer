@@ -1,52 +1,28 @@
 import { Link } from "wouter";
-import { Facebook, Instagram, Mail, Phone, Heart } from "lucide-react";
+import { Facebook, Instagram, Mail } from "lucide-react";
 import { useSupportNumber } from "@/hooks/use-support-number";
 import { useSocialMedia } from "@/hooks/use-social-media";
-import { usePlatformLogo } from "@/hooks/use-platform-logo";
+import BereshitLogo from "@/components/BereshitLogo";
 
 const FooterMainSection = () => {
-  const { logoUrl, hasCustomLogo } = usePlatformLogo();
+  const { whatsappUrl } = useSupportNumber();
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 mb-8">
       {/* Logo e Informações à Esquerda */}
       <div className="lg:max-w-md">
         <div className="flex items-center mb-3">
-          {hasCustomLogo ? (
-            <img
-              src={logoUrl}
-              alt="Logo da Plataforma"
-              className="h-6 w-auto max-w-[120px] object-contain"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                target.nextElementSibling?.classList.remove('hidden');
-              }}
-            />
-          ) : (
-            <>
-              <svg className="h-6 w-6 text-[#AA5E2F]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="none" />
-                <path d="M8 12a4 4 0 108 0 4 4 0 00-8 0z" stroke="currentColor" strokeWidth="2" fill="none" />
-              </svg>
-              <span className="ml-2 font-bold text-lg">
-                <span className="text-foreground">Design</span><span className="text-[#AA5E2F]">paraEstética</span>
-              </span>
-            </>
-          )}
+          <BereshitLogo />
         </div>
 
         <div className="space-y-2">
-          <p className="text-foreground text-base font-medium">
-            Criado com <Heart className="inline w-4 h-4 text-red-500 mx-1 fill-current" /> por Jean Carlos
-          </p>
           <p className="text-muted-foreground text-base leading-relaxed">
-            Recursos profissionais e artes premium para transformar o seu negócio.
+            Artes e recursos para a comunicação da sua igreja.
           </p>
-          <div className="flex items-center text-foreground mt-3">
-            <Mail className="h-4 w-4 mr-2 text-[#a15e38]" />
+          {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center text-foreground mt-3">
+            <Mail className="h-4 w-4 mr-2 text-[#6889ff]" />
             <span className="text-sm">Atendimento</span>
-          </div>
+          </a>}
         </div>
       </div>
 
@@ -63,9 +39,9 @@ const LinksUteis = () => (
   <div>
     <h3 className="text-foreground font-semibold text-base mb-4">Links Úteis</h3>
     <ul className="space-y-3">
-      <li><Link href="/sobre" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Sobre nós</Link></li>
-      <li><Link href="/planos" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Planos</Link></li>
-      <li><Link href="/duvidas" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Dúvidas</Link></li>
+      <li><Link href="/mais" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Sobre nós</Link></li>
+      <li><Link href="/planos" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Planos</Link></li>
+      <li><Link href="/mais?aba=faq" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Dúvidas</Link></li>
     </ul>
   </div>
 );
@@ -74,9 +50,9 @@ const Politicas = () => (
   <div>
     <h3 className="text-foreground font-semibold text-base mb-4">Políticas</h3>
     <ul className="space-y-3">
-      <li><a href="#" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Termos de uso</a></li>
-      <li><a href="#" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Política de privacidade</a></li>
-      <li><a href="#" className="text-muted-foreground hover:text-[#a15e38] transition duration-300 text-sm">Denúncia e Direitos Autorais</a></li>
+      <li><a href="#" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Termos de uso</a></li>
+      <li><a href="#" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Política de privacidade</a></li>
+      <li><a href="#" className="text-muted-foreground hover:text-[#6889ff] transition duration-300 text-sm">Denúncia e Direitos Autorais</a></li>
     </ul>
   </div>
 );

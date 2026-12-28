@@ -4,7 +4,7 @@ export default function VideoClasses() {
   const videos = [
     { 
       id: 1, 
-      title: "Como usar templates para sua clínica estética", 
+      title: "Como usar templates para sua igreja", 
       duration: "15:30",
       thumbnail: "https://images.unsplash.com/photo-1560750588-73207b1ef5b8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1080&h=1080&q=80"
     },

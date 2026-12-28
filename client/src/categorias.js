@@ -1,4 +1,5 @@
 import { mountSearch, fileTypes } from './busca.js'
+import { mountAccount } from './conta.js'
 import layout from './inicio.html?raw'
 import directory from './categorias.html?raw'
 import { prepareCards, createCard } from './cards.js'
@@ -12,6 +13,7 @@ const poster = posters.firstElementChild
 posters.replaceChildren()
 shell.content.querySelector('main').outerHTML = directory
 q('#root').replaceChildren(shell.content)
+mountAccount()
 const grid = q('#categories-grid')
 const input = q('#search-input-01')
 const compact = q('#header-search-input')

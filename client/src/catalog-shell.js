@@ -1,4 +1,5 @@
 import { mountSearch } from './busca.js'
+import { mountAccount } from './conta.js'
 import './inicio.css'
 import layout from './inicio.html?raw'
 
@@ -6,6 +7,7 @@ export function mountCatalogPage(detail) {
   const q = selector => document.querySelector(selector)
   q('#root').innerHTML = layout.replace(/<main\b[\s\S]*?<\/main>/, () => detail)
   const header = q('header')
+  mountAccount()
   for (const a of header.querySelectorAll('a[href^="#"]')) {
     a.href = a.hash === '#novidades'
       ? '/?ferramenta=' + encodeURIComponent(a.textContent.trim()) + '#novidades'

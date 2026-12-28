@@ -1,3 +1,4 @@
+import "./nova-postagem.css";
 import React, { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -977,7 +978,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
 
   return (
     <Dialog open={open} onOpenChange={handleDialogChange}>
-      <DialogContent className="max-w-4xl p-0">
+      <DialogContent className="bd-post max-w-4xl p-0">
         <DialogTitle className="sr-only">
           {step === 1 ? "Nova Postagem" : step === 2 ? "Adicionar Arquivos" : "Revisar Publicação"}
         </DialogTitle>
@@ -1019,7 +1020,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                   <SelectTrigger id="categoryId">
                     <SelectValue placeholder="Selecione uma categoria" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bd-post-options">
                     {categories.map((category) => (
                       <SelectItem key={category.id} value={category.id.toString()}>
                         {category.name}
@@ -1064,7 +1065,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                         )}
                       </SelectValue>
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bd-post-options">
                       <SelectItem value="premium">
                         <div className="flex items-center">
                           <Crown className="h-4 w-4 mr-2 text-amber-500 fill-amber-500" />
@@ -1111,7 +1112,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                         )}
                       </SelectValue>
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bd-post-options">
                       <SelectItem value="aprovado">
                         <div className="flex items-center">
                           <Check className="h-4 w-4 mr-2 text-green-500" />
@@ -1331,7 +1332,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                               <SelectTrigger id={`provider-${format}`}>
                                 <SelectValue placeholder="Selecione um formato" />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="bd-post-options">
                                 {fileFormats.length === 0 ? (
                                   <SelectItem value="canva">Carregando...</SelectItem>
                                 ) : (

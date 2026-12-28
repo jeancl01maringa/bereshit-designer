@@ -1,0 +1,95 @@
+import './conta.css'
+
+export function mountAccount(){
+  const actions = document.getElementById('account-actions')
+  const guests = actions.querySelectorAll('button')
+  const premium = actions.querySelector('a[href="/planos"]')
+  const account = document.createElement('div')
+  account.className = 'bd-account'
+  account.hidden = true
+  account.innerHTML = `
+    <button type="button" aria-expanded="false" aria-controls="account-links">
+      <span class="bd-avatar" aria-hidden="true"></span>
+      <span class="bd-name"></span>
+      <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+    </button>
+    <div id="account-links" hidden>
+      <strong></strong>
+      <a href="/admin" hidden>Painel administrativo</a>
+      <a href="/perfil">Meu perfil</a>
+      <a href="/assinatura">Minha assinatura</a>
+      <a href="/edicoes-recentes">Edições recentes</a>
+      <a href="/curtidas">Curtidas</a>
+      <a href="/salvos">Salvos</a>
+      <a href="/seguindo">Seguindo</a>
+      <button type="button">Sair da conta</button>
+      <small role="alert" hidden>Não foi possível sair. Tente novamente.</small>
+    </div>`
+  actions.append(account)
+  const trigger = account.firstElementChild
+  const menu = account.lastElementChild
+  const avatar = trigger.firstElementChild
+  const logout = menu.querySelector('button')
+  const error = menu.querySelector('small')
+  function toggle(open){
+    menu.hidden = !open
+    trigger.setAttribute('aria-expanded',String(open))
+  }
+  trigger.onclick = ()=>toggle(menu.hidden)
+  account.onkeydown = e=>{
+    if(e.key==='Escape'){toggle(false);trigger.focus()}
+  }
+  function dismiss(e){if(!account.contains(e.target)) toggle(false)}
+  document.addEventListener('pointerdown',dismiss)
+  document.addEventListener('focusin',dismiss)
+  function show(user){
+    actions.setAttribute('aria-busy','false')
+    guests.forEach(b=>b.hidden=!!user)
+    premium.hidden = !!user?.tipo && user.tipo!=='free'
+    account.hidden = !user
+    menu.querySelector('a[href="/admin"]').hidden = !user?.isAdmin
+    if (!user) { toggle(false); return }
+    const name = user.username?.trim() || 'Minha conta'
+    trigger.querySelector('.bd-name').textContent = name.split(/\s+/)[0]
+    trigger.setAttribute('aria-label','Menu da conta de '+name)
+    menu.querySelector('strong').textContent = name
+    avatar.textContent = name.slice(0,1).toUpperCase()
+    if(user.profileImage){
+      const photo = new Image()
+      photo.alt = ''
+      photo.referrerPolicy = 'no-referrer'
+      photo.onerror = ()=>photo.remove()
+      photo.src = user.profileImage
+      avatar.append(photo)
+    }
+  }
+  let revision = 0
+  async function refresh(){
+    const request = ++revision
+    try {
+      const res = await fetch('/api/user',{credentials:'same-origin',cache:'no-store'})
+      if(!res.ok && res.status!==401 && res.status!==404) throw Error()
+      const user = res.ok ? await res.json() : null
+      if(request===revision) show(user)
+    } catch {
+      if(request===revision && account.hidden) show(null)
+    }
+  }
+  logout.onclick = async ()=>{
+    logout.disabled = true
+    error.hidden = true
+    try {
+      const res = await fetch('/api/logout',{method:'POST',credentials:'same-origin'})
+      if(!res.ok) throw Error()
+      ++revision
+      show(null)
+      location.replace('/')
+    } catch {
+      error.hidden = false
+      logout.disabled = false
+    }
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+  refresh()
+}

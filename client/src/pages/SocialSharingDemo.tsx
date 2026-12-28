@@ -11,11 +11,11 @@ import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function SocialSharingDemo() {
-  const [title, setTitle] = useState("Novo curso de design para profissionais de estética");
-  const [description, setDescription] = useState("Aprenda design profissional para destacar seu negócio nas redes sociais. Curso exclusivo para profissionais de estética.");
+  const [title, setTitle] = useState("Design para equipes de mídia da igreja");
+  const [description, setDescription] = useState("Aprenda a criar artes para divulgar cultos e eventos nas redes sociais da sua igreja.");
   const [imageUrl, setImageUrl] = useState("https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
   const [brandName, setBrandName] = useState("Bereshit Designer");
-  const [brandColor, setBrandColor] = useState("#AA5E2F");
+  const [brandColor, setBrandColor] = useState("#1D5CFF");
   const [useOverlay, setUseOverlay] = useState(false);
   const [overlayOpacity, setOverlayOpacity] = useState(0.3);
   const [addWatermark, setAddWatermark] = useState(false);

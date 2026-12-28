@@ -227,7 +227,7 @@ export default function CursosPage() {
                   id="title"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Ex: Kit de Mídias para Estética"
+                  placeholder="Ex: Kit de Mídias para Igrejas"
                 />
               </div>
               <div>

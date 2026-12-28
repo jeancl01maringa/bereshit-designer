@@ -320,7 +320,7 @@ export default function PersonalizarPage() {
                   <li>• Aparece como fundo na página de login</li>
                   <li>• Resolução recomendada: 1920x1080px</li>
                   <li>• Será automaticamente otimizada</li>
-                  <li>• Use imagens relacionadas ao tema estética</li>
+                  <li>• Use imagens relacionadas à sua igreja</li>
                 </ul>
               </div>
             </div>

@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { User } from "@shared/schema";
-import { usePlatformLogo } from "@/hooks/use-platform-logo";
+import BereshitLogo from "@/components/BereshitLogo";
 import { useTheme } from "@/components/theme-provider";
 
 interface SidebarProps {
@@ -48,7 +48,6 @@ interface SidebarProps {
 export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProps) {
   const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
   const [, setLocation] = useLocation();
-  const { logoUrl, hasCustomLogo } = usePlatformLogo();
   const { theme, setTheme } = useTheme();
 
   const toggleTheme = () => {
@@ -255,39 +254,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
             <div className={cn("flex items-center gap-2", isOpen && "flex-1 justify-center")}>
               {/* Logo/Ícone com link para home */}
               <Link href="/">
-                <div className="flex-shrink-0 text-primary font-bold hover:text-primary/90 transition-colors cursor-pointer flex items-center">
-                  {isOpen ? (
-                    <div className="flex items-center">
-                      {hasCustomLogo ? (
-                        <img
-                          src={logoUrl}
-                          alt="Logo da Plataforma"
-                          className="h-5 w-auto max-w-[120px] object-contain"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <span className="text-base">Estetflix</span>
-                      )}
-                    </div>
-                  ) : (
-                    hasCustomLogo ? (
-                      <img
-                        src={logoUrl}
-                        alt="Logo"
-                        className="h-5 w-5 object-contain"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      "ES"
-                    )
-                  )}
-                </div>
+                <BereshitLogo compact={!isOpen} small />
               </Link>
             </div>
 

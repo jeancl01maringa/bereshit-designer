@@ -23,7 +23,7 @@
         <form id="header-search-form" role="search"><input id="header-search-input" type="search" aria-label="Pesquisar artes" placeholder="Pesquisar cultos, eventos, temas..."></form>
 
         <!-- Right Actions -->
-        <div class="flex items-center gap-gutter-sm shrink-0">
+        <div class="flex items-center gap-gutter-sm shrink-0" id="account-actions" aria-busy="true">
           <a href="/ferramentas" aria-label="Aplicativos" class="md:hidden flex items-center justify-center w-8 h-8 rounded-full text-dark-on-surface-variant"><span class="material-symbols-rounded text-headline-md" aria-hidden="true">apps</span></a>
           <a href="/planos" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-dark-on-surface hover:text-premium-gold font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md text-premium-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">crown</span>
@@ -261,7 +261,7 @@
           </div>
         </section>
 
-        <!-- DesignCup-style Poster Grid (No titles on artworks, clean full-bleed posters) -->
+        <!-- Poster Grid (No titles on artworks, clean full-bleed posters) -->
         <section id="novidades" class="flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-end justify-between gap-gutter-md">
             <div>

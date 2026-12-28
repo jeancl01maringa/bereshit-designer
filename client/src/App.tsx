@@ -4,7 +4,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { usePixelPageTracking } from "@/hooks/use-facebook-pixel";
 import NotFound from "@/pages/not-found";
-import Home from "@/pages/Home";
 import VideoClasses from "@/pages/VideoClasses";
 import More from "@/pages/More";
 import ArtworkDetail from "@/pages/ArtworkDetail";
@@ -72,7 +71,7 @@ function Router() {
   return (
     <Switch>
       {/* Rotas Públicas */}
-      <Route path="/" component={Home} />
+      <Route path="/" component={CatalogPage} />
       <Route path="/categorias" component={CatalogPage} />
       <Route path="/categorias/:slug" component={CatalogPage} />
       <Route path="/video-aulas" component={VideoClasses} />
@@ -205,7 +204,8 @@ function App() {
   const isAuthPage = location.startsWith("/auth");
   const isAdminPage = location.startsWith("/admin");
   
-  const showHeaderFooter = !isAuthPage && !isAdminPage;
+  const showHeaderFooter = !isAuthPage && !isAdminPage && !location.startsWith("/loguin") &&
+    !/^\/(?:planos|ferramentas|aplicativos|categorias(?:\/[^/]+)?|(?:artes?|preview)\/[^/]+)?\/?$/.test(location);
 
   // Facebook Pixel - tracking automático de páginas
   usePixelPageTracking();

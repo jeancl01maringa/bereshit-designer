@@ -404,7 +404,7 @@ export default function CategoriasPage() {
                       <FormItem>
                         <FormLabel>Nome</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ex: Estética Facial" {...field} />
+                          <Input placeholder="Ex: Santa Ceia" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

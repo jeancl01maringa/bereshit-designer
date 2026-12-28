@@ -635,8 +635,8 @@ export default function ArtDetailPage() {
   const handleShare = () => {
     // Implementar compartilhamento
     navigator.share?.({
-      title: post?.title || 'Arte para Estética',
-      text: post?.description || 'Confira esta arte para seus conteúdos de estética',
+      title: post?.title || 'Arte para Igreja',
+      text: post?.description || 'Confira esta arte para a comunicação da sua igreja',
       url: window.location.href
     }).catch(err => console.error('Erro ao compartilhar:', err));
   };
