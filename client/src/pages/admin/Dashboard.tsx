@@ -85,51 +85,49 @@ export default function Dashboard() {
       value: stats?.usersCount || 0,
       icon: <Users className="h-4 w-4" />,
       description: "Total de usuários registrados",
-      color: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
     },
     {
       title: "Assinantes",
       value: stats?.subscribersCount || 0,
       icon: <CheckCircle2 className="h-4 w-4" />,
       description: "Usuários com plano premium",
-      color: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
     },
     {
       title: "Artes",
       value: stats?.artworksCount || 0,
       icon: <ImageIcon className="h-4 w-4" />,
-      description: "Artes disponíveis",
-      color: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
+      description: "Total de postagens",
     },
     {
       title: "Categorias",
       value: stats?.categoriesCount || 0,
       icon: <CalendarIcon className="h-4 w-4" />,
       description: "Categorias cadastradas",
-      color: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
     },
   ];
 
   return (
     <AdminLayout>
       <PageHeader
-        title="Dashboard"
+        title="Painel administrativo"
+        description="Visão geral da Bereshit Designer"
+        actions={<Button asChild><Link href="/admin/postagens"><FileText />Gerenciar postagens</Link></Button>}
       />
 
-      <Tabs defaultValue="overview" className="space-y-6">
+      <Tabs defaultValue="overview" className="bd-dashboard space-y-6">
         <TabsList className="bg-card border p-1">
-          <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-          <TabsTrigger value="performance">Desempenho Conteúdos</TabsTrigger>
+          <TabsTrigger value="overview">Visão geral</TabsTrigger>
+          <TabsTrigger value="performance">Desempenho</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
           {/* Grid de estatísticas */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bd-stat-grid grid gap-4">
             {statCards.map((card, index) => (
-              <Card key={index} className="overflow-hidden border-none shadow-premium bg-card/60 backdrop-blur-sm">
+              <Card key={index} className="overflow-hidden bd-panel">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-                  <div className={`p-2 rounded-full ${card.color}`}>
+                  <div className="bd-stat-icon">
                     {card.icon}
                   </div>
                 </CardHeader>
@@ -141,11 +139,11 @@ export default function Dashboard() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Postagens aprovadas</CardTitle>
-                <CardDescription>Posts prontos para visualização</CardDescription>
+                <CardDescription>Percentual do catálogo aprovado</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-row items-center">
                 <div className="text-2xl font-bold mr-2">{stats?.approvedPostsCount || 0}</div>
@@ -156,9 +154,12 @@ export default function Dashboard() {
                     : "0% do total"}
                 </div>
               </CardContent>
+              <div className="px-6 pb-6">
+                <progress aria-label="Postagens aprovadas" value={stats?.approvedPostsCount || 0} max={stats?.postsCount || 1} />
+              </div>
             </Card>
 
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Últimas atualizações</CardTitle>
                 <CardDescription>Postagens recentes</CardDescription>
@@ -168,8 +169,8 @@ export default function Dashboard() {
                   <div className="space-y-2">
                     {stats.recentPosts.map((post, index) => (
                       <div key={index} className="flex items-center justify-between">
-                        <div className="text-sm truncate max-w-[150px]">{post.title}</div>
-                        <div className="flex items-center">
+                        <div className="text-sm truncate min-w-0 mr-3" title={post.title}>{post.title}</div>
+                        <div className="flex items-center shrink-0">
                           <Clock className="h-3 w-3 text-muted-foreground mr-1" />
                           <span className="text-xs text-muted-foreground">
                             {new Date(post.createdAt).toLocaleDateString('pt-BR', {
@@ -187,7 +188,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Acesso rápido</CardTitle>
                 <CardDescription>Ações comuns</CardDescription>
@@ -222,13 +223,13 @@ export default function Dashboard() {
 
         <TabsContent value="performance" className="space-y-6">
           {/* Métricas de Engajamento */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+          <div className="bd-stat-grid grid gap-4">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total Visualizações</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                <div className="bd-stat-icon">
                   <Eye className="h-5 w-5" />
                 </div>
                 <div>
@@ -238,12 +239,12 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total Downloads</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
+                <div className="bd-stat-icon">
                   <Download className="h-5 w-5" />
                 </div>
                 <div>
@@ -253,12 +254,12 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Likes e Salvos</CardTitle>
+                <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Curtidas e salvos</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400">
+                <div className="bd-stat-icon">
                   <Heart className="h-5 w-5" />
                 </div>
                 <div>
@@ -268,27 +269,27 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Usuários Engajados</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+                <div className="bd-stat-icon">
                   <Users className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">{contentStats?.cards.uniqueUsers || 0}</div>
-                  <p className="text-xs text-muted-foreground">Baixaram artes único</p>
+                  <p className="text-xs text-muted-foreground">Usuários únicos</p>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Top 10 Artes */}
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader>
-                <CardTitle>Top 10 Artes mais Visualizadas</CardTitle>
+                <CardTitle>10 artes mais visualizadas</CardTitle>
                 <CardDescription>Conteúdos com maior alcance orgânico</CardDescription>
               </CardHeader>
               <CardContent>
@@ -328,7 +329,7 @@ export default function Dashboard() {
             </Card>
 
             {/* Desempenho por Categoria */}
-            <Card className="border-none shadow-premium bg-card/60 backdrop-blur-sm">
+            <Card className="bd-panel">
               <CardHeader>
                 <CardTitle>Engajamento por Categoria</CardTitle>
                 <CardDescription>Categorias com maior interesse dos usuários</CardDescription>
@@ -368,7 +369,7 @@ export default function Dashboard() {
       </Tabs>
 
       {/* Informações do sistema */}
-      <Card className="mt-8 border-none shadow-premium bg-card/60 backdrop-blur-sm">
+      <Card className="mt-8 bd-panel">
         <CardHeader>
           <CardTitle>Informações do sistema</CardTitle>
           <CardDescription>Estado atual da plataforma</CardDescription>

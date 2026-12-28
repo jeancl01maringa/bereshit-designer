@@ -202,7 +202,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
 
   // Função para verificar se um item de menu está ativo
   const isActive = (path: string) => {
-    return currentPath === path || currentPath.startsWith(`${path}/`);
+    return currentPath === path || (path !== "/admin" && currentPath.startsWith(`${path}/`));
   };
 
   const toggleSubmenu = (menuId: string) => {
@@ -250,7 +250,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
       >
         <div className="h-full flex flex-col overflow-hidden">
           {/* Cabeçalho da sidebar */}
-          <div className="p-4 border-b flex items-center justify-between">
+          <div className={cn("p-4 border-b flex items-center justify-between", !isOpen && "flex-col gap-3")}>
             <div className={cn("flex items-center gap-2", isOpen && "flex-1 justify-center")}>
               {/* Logo/Ícone com link para home */}
               <Link href="/">
@@ -263,6 +263,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
               variant="ghost"
               size="icon"
               onClick={onToggle}
+              aria-label={isOpen ? "Recolher menu" : "Expandir menu"}
               className="h-6 w-6"
             >
               {isOpen ? <ChevronLeft className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -291,7 +292,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
                   {userData?.username?.split(' ')[0] || "Admin"}
                 </p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {userData?.email || "admin@example.com"}
+                  {userData?.email}
                 </p>
               </div>
             )}
@@ -307,7 +308,14 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
                     <div>
                       <Button
                         variant="ghost"
-                        onClick={() => toggleSubmenu(item.id)}
+                        aria-label={item.label}
+                        aria-expanded={isOpen && expandedMenus.includes(item.id)}
+                        onClick={() => {
+                          if (!isOpen) {
+                            onToggle();
+                            setExpandedMenus(prev => [...new Set([...prev,item.id])]);
+                          } else toggleSubmenu(item.id);
+                        }}
                         className={cn(
                           "w-full justify-start",
                           !isOpen && "md:justify-center"
@@ -338,6 +346,7 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
                           {item.subItems.map((subItem) => (
                             <Button
                               key={subItem.id}
+                              aria-current={isActive(subItem.path || "") ? "page" : undefined}
                               variant={isActive(subItem.path || "") ? "default" : "ghost"}
                               className={cn(
                                 "w-full justify-start text-sm",
@@ -366,6 +375,8 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
                     // Item normal sem submenu
                     <Link href={item.path || "#"}>
                       <Button
+                        aria-label={item.label}
+                        aria-current={isActive(item.path || "") ? "page" : undefined}
                         variant={isActive(item.path || "") ? "default" : "ghost"}
                         className={cn(
                           "w-full justify-start",
