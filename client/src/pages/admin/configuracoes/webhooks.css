@@ -17,6 +17,7 @@
 .wh-actions {gap:18px;max-width:100%}
 .wh-search {background:hsl(var(--muted));border:1px solid hsl(var(--border));border-radius:30px;width:256px;padding:0 15px;height:37px;color:var(--sub);gap:10px}
 .dark .wh-search {background:#111216}
+.wh-search input,.wh-search input:focus {appearance:none;border:0;padding:0;box-shadow:none;outline:0;background:transparent}
 .wh-search input,.wh-copy input {min-width:0;flex:1;background:transparent;outline:none;font:400 13px Inter,sans-serif;color:hsl(var(--foreground))}
 .wh-search input::placeholder {color:var(--sub)}
 .wh-search:focus-within,.wh-copy input:focus-visible,.wh-row:focus-visible,.wh-filter:focus-within,.wh-add:focus-within {outline:2px solid #497aff;outline-offset:2px}
