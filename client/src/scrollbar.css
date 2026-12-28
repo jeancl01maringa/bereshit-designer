@@ -1,0 +1,32 @@
+/* O modo de alto contraste mantém a barra nativa do sistema. */
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #0015ff, #1e6bff) padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #1e6bff;
+      background-image: none;
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :where(*) {
+      scrollbar-width: thin;
+      scrollbar-color: #1e6bff transparent;
+    }
+  }
+}
