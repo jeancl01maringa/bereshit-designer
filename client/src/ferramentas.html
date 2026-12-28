@@ -1,0 +1,83 @@
+<main id="ferramentas" class="flex-1 min-w-0 max-w-5xl mx-auto flex flex-col gap-section pt-gutter-lg pb-section">
+        <section aria-label="Ferramentas Úteis" class="flex flex-col items-center text-center gap-gutter-md">
+          <div class="inline-flex items-center justify-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-full bg-gradient-to-r from-pack-blue to-pack-cyan flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md text-light-on-primary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">handyman</span>
+            </span>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-headline-lg md:text-display-lg-mobile text-dark-on-surface text-balance">
+              <span style="background: linear-gradient(90deg, #FFFFFF 0%, #D8DCE6 50%, #7E8494 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Ferramentas Úteis</span>
+            </h1>
+          </div>
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-muted-gray max-w-lg text-balance">
+            Descubra recursos selecionados para elevar o nível das artes e da comunicação da sua igreja.
+          </p>
+        </section>
+        <section aria-label="Filtrar ferramentas" class="w-full max-w-2xl mx-auto">
+          <div class="flex items-center rounded-full bg-dark-surface-container/75 backdrop-blur-xl pl-gutter-md pr-1.5 py-1 focus-within:ring-2 focus-within:ring-bellator-blue/40">
+            <span class="material-symbols-outlined text-muted-gray text-title-md mr-gutter-sm shrink-0" aria-hidden="true">search</span>
+            <input id="tools-search-input" type="search" aria-label="Buscar ferramentas" placeholder="Buscar ferramentas" class="flex-1 min-w-0 bg-transparent border-none text-dark-on-surface placeholder-muted-gray font-body text-body-md focus:ring-0 focus:outline-none py-1">
+            <div class="shrink-0 pl-gutter-sm">
+              <label for="tools-category-select" class="sr-only">Categoria</label>
+              <select id="tools-category-select" class="rounded-full bg-dark-surface-container-highest/80 border-none text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg pl-3.5 pr-8 py-1.5 focus:ring-2 focus:ring-bellator-glow focus:outline-none cursor-pointer transition-colors duration-state-change">
+                <option value="all" class="bg-dark-surface-container text-dark-on-surface">Todas as categorias</option>
+              </select>
+            </div>
+          </div>
+        </section>
+        <section aria-label="Lista de ferramentas" class="w-full flex flex-col gap-gutter-md">
+          <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch"></div>
+          <p id="tools-empty-state" hidden="" class="font-body text-body-md text-muted-gray text-center py-gutter-lg" data-design-text-token="body-md">
+            Nenhuma ferramenta encontrada para essa busca.
+          </p>
+          <p id="tools-launch-feedback" hidden="" class="font-body text-body-md text-dark-primary text-center" data-design-text-token="body-md" role="status"></p>
+        </section>
+        <section aria-label="Categorias de ferramentas" class="w-full flex flex-col gap-gutter-md pt-gutter-md">
+          <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Categorias</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-lg items-stretch" id="tool-groups"></div>
+        </section>
+      <template id="icon-chatgpt"><div class="w-11 h-11 rounded-full bg-pack-blue text-light-on-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">smart_toy</span>
+                  </div></template>
+<template id="icon-gemini"><div class="w-11 h-11 rounded-lg bg-dark-surface-container-highest flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-7 h-7" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="gemini-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4285F4"></stop>
+                        <stop offset="50%" stop-color="#9B72CB"></stop>
+                        <stop offset="100%" stop-color="#D96570"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path d="M12 2c.7 5.4 2.4 7.1 7.8 7.8-5.4.7-7.1 2.4-7.8 7.8-.7-5.4-2.4-7.1-7.8-7.8C9.6 9.1 11.3 7.4 12 2Z" fill="url(#gemini-grad)"></path>
+                  </svg>
+                </div></template>
+<template id="icon-photopea"><div class="w-11 h-11 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 44 44" class="w-11 h-11" aria-hidden="true">
+                    <rect width="44" height="44" rx="8" fill="#18A497"></rect>
+                    <path d="M16 11h8.8c5.6 0 9.4 3.3 9.4 8.4 0 5.1-3.8 8.4-9.4 8.4h-4.2V34H16V11Zm4.6 4v8.8h4c3 0 5-1.6 5-4.4 0-2.8-2-4.4-5-4.4h-4Z" fill="#0A2E2B"></path>
+                  </svg>
+                </div></template>
+<template id="icon-canva"><div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #00C4CC 0%, #5A32FA 55%, #7D2AE8 100%);">
+                  <span class="font-headline text-label-sm font-bold text-light-on-primary tracking-tight">Canva</span>
+                </div></template>
+<template id="app-template"><article data-tool-card="" data-component-type="card" data-component-variant="tool" class="relative rounded-xl bg-dark-surface-container/75 backdrop-blur-xl p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:bg-dark-surface-container-high/80 transition-colors duration-card-hover">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-md min-w-0" data-identity="">
+                  <div class="flex flex-col gap-1 min-w-0">
+                    <h2 class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md"></h2>
+                    <span class="inline-flex w-fit items-center px-2.5 py-0.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface-variant font-label text-label-sm tracking-wide" data-design-text-token="label-sm"></span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-transparent border border-bellator-glow/60 text-bellator-glow font-label text-label-sm shrink-0" data-design-text-token="label-sm" data-badge="">
+                  <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">crown</span>
+                  <span>Nova</span>
+                </span>
+              </div>
+              <a target="_blank" rel="noopener noreferrer" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-2.5 px-gutter-md rounded-full bg-gradient-to-r from-pack-blue to-pack-cyan text-light-on-primary font-label text-label-sm uppercase tracking-wide inline-flex items-center justify-center gap-2 hover:bg-bellator-glow transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                <span data-design-text-token="label-sm">ACESSAR FERRAMENTA</span>
+              </a>
+            </article></template>
+<template id="category-template"><button type="button" class="rounded-xl bg-dark-surface-container/75 backdrop-blur-xl p-gutter-lg flex flex-col items-start text-left gap-1 hover:bg-dark-surface-container-high transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md"></span>
+              <span class="font-body text-body-md text-muted-gray tabular-nums" data-design-text-token="body-md"></span>
+            </button></template></main>

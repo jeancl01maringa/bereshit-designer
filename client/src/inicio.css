@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+#ferramentas { max-width:64rem; }
+#tools-category-select { color-scheme:dark; max-width:15rem; padding-right:12px; }
+#tools-grid article, #tool-groups button { min-width:0; overflow-wrap:anywhere; }
+#tools-grid article:not(:has([data-badge]:not([hidden]))) [data-identity] { align-items:flex-start; }
+#tool-groups [aria-pressed=true] { outline:1px solid #6889ff; }
+aside [data-rail-filter="aplicativos"][aria-current] { background:#111216; color:#f3f4f8; }
+@media (max-width:900px) {
+  header > nav[aria-label].max-w-7xl { gap:16px; }
+  #tools-grid, #tool-groups { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px){
+  #tools-grid, #tool-groups { grid-template-columns:1fr; }
+  #ferramentas { gap:32px; }
+  #ferramentas section:nth-child(2)>div { flex-wrap:wrap; gap:8px; padding:12px; border-radius:20px; }
+  #ferramentas section:nth-child(2)>div>div { width:100%; padding-left:0; }
+  #tools-category-select { max-width:none; width:100%; min-height:38px; }
+}
+@media(max-width:360px){
+  #tools-grid article { padding:16px; }
+  header > div.max-w-7xl > a span.font-headline { font-size:14px; }
+}
+
 #planos { max-width:72rem; overflow-wrap:anywhere; }
 #planos article { min-width:0; }
 header a[href="/planos"][aria-current] { color:#ffb229; }

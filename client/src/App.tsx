@@ -29,7 +29,6 @@ import PopupDisplay from "@/components/PopupDisplay";
 import { ThemeProvider } from "@/components/theme-provider";
 
 // Páginas públicas
-import ToolsPage from "@/pages/ToolsPage";
 
 // Admin Pages
 import AdminDashboard from "@/pages/admin/Dashboard";
@@ -89,7 +88,8 @@ function Router() {
       <Route path="/loguin" component={LoguinPage} />
       <Route path="/redefinir-senha" component={RedefinirSenhaPage} />
       <Route path="/planos" component={CatalogPage} />
-      <Route path="/ferramentas" component={ToolsPage} />
+      <Route path="/ferramentas" component={CatalogPage} />
+      <Route path="/aplicativos" component={CatalogPage} />
       <Route path="/cursos">
         <ProtectedRoute path="/cursos" component={CursosUserPage} />
       </Route>
