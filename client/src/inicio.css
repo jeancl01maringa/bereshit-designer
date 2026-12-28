@@ -29,21 +29,21 @@ header > .max-w-7xl { max-width: none; }
 header { box-shadow: 0 1px #ffffff0a; }
 
 @media (min-width: 1024px) {
-  header > nav { padding-left: 84px; }
+  header > nav.max-w-7xl { padding-left: 84px; }
   header + .max-w-7xl {
     max-width: none;
     margin-left: 60px;
     padding-inline: 24px;
     border-left: 1px solid #ffffff0a;
   }
-  header + div > aside {
+  header + .max-w-7xl > aside {
     position: fixed;
     inset: 100px auto 0 0;
     width: 60px;
     overflow-y: auto;
     padding-block: 4px;
   }
-  header + div > aside > div { position: static; }
+  header + .max-w-7xl > aside > div { position: static; }
   header + div > main {
     width: 100%;
     max-width: 1164px;
