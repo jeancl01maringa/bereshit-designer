@@ -64,12 +64,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Falha no login");
+      try {
+        const res = await apiRequest("POST", "/api/login", credentials);
+        return await res.json();
+      } catch (error) {
+        if (error instanceof Error && /^401\b/.test(error.message)) {
+          throw new Error("Login ou senha incorretos.");
+        }
+        throw new Error("Não foi possível entrar agora. Tente novamente em instantes.");
       }
-      return await res.json();
     },
     onSuccess: (user: SelectUser) => {
       console.log("[AUTH] Login bem sucedido, dados do usuário:", user);
@@ -83,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onError: (error: Error) => {
       toast({
-        title: "Falha no login",
+        title: "Confira seus dados",
         description: error.message,
         variant: "destructive",
       });
@@ -109,8 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onError: (error: Error) => {
       toast({
-        title: "Falha no cadastro",
-        description: error.message,
+        title: "Não foi possível criar sua conta",
+        description: "Confira os dados informados e tente novamente.",
         variant: "destructive",
       });
     },
@@ -130,8 +133,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onError: (error: Error) => {
       toast({
-        title: "Falha no logout",
-        description: error.message,
+        title: "Não foi possível sair",
+        description: "Tente novamente em instantes.",
         variant: "destructive",
       });
     },

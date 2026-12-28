@@ -154,7 +154,7 @@ export default function AuthPage() {
                         )}
                       />
                     </CardContent>
-                    <CardFooter>
+                    <CardFooter className="flex flex-col gap-2">
                       <Button
                         type="submit"
                         className="w-full"
@@ -169,6 +169,7 @@ export default function AuthPage() {
                           "Entrar"
                         )}
                       </Button>
+                      {loginMutation.isError && <p role="alert" className="text-sm text-red-400">{loginMutation.error.message}</p>}
                     </CardFooter>
                   </form>
                 </Form>
