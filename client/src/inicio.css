@@ -203,3 +203,17 @@ header.mobile-search-visible #header-search-form{display:flex;position:absolute;
   .mobile-dock>[aria-current=page],.mobile-dock>button[aria-expanded=true]{color:#101115;background:#fafafa}
   .mobile-dock>div[hidden]{display:none}
 }
+@media(max-width:767px){
+  .mobile-dock>#mobile-options{
+    inset-inline:0;bottom:100%;width:auto;max-height:65dvh;overflow-y:auto;
+    overscroll-behavior:contain;grid-template-columns:1fr;gap:4px;padding:12px 16px 16px;
+    border:1px solid #292a30;border-radius:20px 20px 0 0;background:#121317;
+    box-shadow:0 -12px 40px #0006;
+  }
+  #mobile-options::before{content:"";width:36px;height:4px;margin:0 auto 8px;border-radius:4px;background:#54565e}
+  .mobile-dock>#mobile-options a:not([hidden]){
+    display:flex;align-items:center;min-height:52px;padding:10px 18px;border-radius:12px;
+    background:#1a1b21;color:#f4f4f7;font-size:16px;font-weight:500;
+  }
+  #mobile-options a:active{background:#292c37}
+}
