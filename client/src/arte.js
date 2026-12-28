@@ -106,9 +106,13 @@ function render(p,posts) {
     action.disabled=premium(p) && user===undefined
     action.lastElementChild.textContent=baseLabel
     action.firstElementChild.textContent=baseIcon
-    if(premium(p) && !isPro(user) && !user?.isAdmin){
+    const offer = premium(p) && user !== undefined && !isPro(user) && !user?.isAdmin
+    q('#premium-notice').hidden = !offer
+    action.style.background = offer ? 'linear-gradient(90deg, #FFE066 0%, #F5A623 50%, #D96B08 100%)' : ''
+    action.style.color = offer ? '#211608' : ''
+    if(offer){
     action.firstElementChild.textContent='crown'
-    action.lastElementChild.textContent='Ver planos Premium'
+    action.lastElementChild.textContent='Torne-se premium'
     action.onclick=()=>location.assign('/planos')
   } else if(canva) action.onclick=()=>{
     if(user)api('edit/'+p.id,'PUT',{active:true}).catch(()=>console.warn('Histórico indisponível'))
