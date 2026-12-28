@@ -1,0 +1,15 @@
+node_modules/
+dist/
+api/index.js
+.vercel/
+.env*
+!.env.example
+.local*
+.sessions*
+cookies*
+*.log
+uploads/
+backup*
+*.tar.gz
+*.zip
+tmp/

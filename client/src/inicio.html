@@ -1,0 +1,508 @@
+
+
+  <div class="relative min-h-screen overflow-x-clip bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle, sober Bellator ambient glow -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[460px] overflow-hidden">
+      <div class="absolute -top-44 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-bellator-blue/5 blur-[140px]"></div>
+    </div>
+
+    <!-- Top Liquid Glass Header (Designi sober bar + Bellator Blue CTAs) -->
+    <header class="sticky top-0 z-40 w-full bg-dark-background/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+
+        <!-- Brand Mark -->
+        <a href="#inicio" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow rounded-lg">
+          <div class="w-8 h-8 rounded-md bg-bellator-blue flex items-center justify-center">
+            <span class="material-symbols-outlined text-light-on-primary text-headline-md" aria-hidden="true">auto_awesome</span>
+          </div>
+          <span class="font-headline text-headline-md text-dark-on-surface tracking-tight" data-design-text-token="headline-md">Bereshit Designer</span>
+        </a>
+
+        <!-- Compact Header Search (Designi style) -->
+        <form id="header-search-form" class="hidden md:flex items-center flex-1 max-w-xl rounded-full bg-dark-surface-container/75 backdrop-blur-xl pl-gutter-md pr-1.5 py-1 focus-within:ring-2 focus-within:ring-bellator-blue/40">
+          <span class="material-symbols-outlined text-muted-gray text-title-md mr-gutter-sm" aria-hidden="true">search</span>
+          <input id="header-search-input" type="search" aria-label="Pesquisar artes" placeholder="Pesquisar cultos, eventos, temas..." class="flex-1 bg-transparent border-none text-dark-on-surface placeholder-muted-gray font-body text-body-md focus:ring-0 focus:outline-none py-1">
+          <button type="submit" class="px-gutter-md py-1.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-variant transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Buscar</span>
+          </button>
+        </form>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="/planos" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full text-dark-on-surface hover:text-premium-gold font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-premium-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">crown</span>
+            <span data-design-text-token="label-lg">Assine o Premium</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-2 rounded-full bg-dark-surface-container/70 backdrop-blur-xl text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+            <span data-design-text-token="label-lg">Cadastre-se</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-2 rounded-full bg-gradient-to-r from-pack-blue to-pack-cyan text-light-on-primary font-label text-label-lg hover:bg-bellator-glow transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+            <span data-design-text-token="label-lg">Entrar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Designi-style Secondary Horizontal Category Strip -->
+      <nav aria-label="Categorias rápidas" class="max-w-7xl mx-auto px-gutter-lg h-9 hidden md:flex items-center justify-center gap-gutter-lg text-muted-gray">
+        <a href="#inicio" class="font-label text-label-sm text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Home</a>
+        <a href="#categorias" class="font-label text-label-sm hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Categorias</a>
+        <a href="#novidades" class="font-label text-label-sm hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Canva</a>
+        <a href="#novidades" class="font-label text-label-sm hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Letras 3D</a>
+        <a href="#novidades" class="font-label text-label-sm hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Mockups</a>
+        <a href="#novidades" class="font-label text-label-sm hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Calendário</a>
+      </nav>
+    </header>
+
+    <!-- Main Content Shell (Borderless left rail + fluid sober canvas) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg flex gap-gutter-lg pt-gutter-md pb-section">
+
+      <!-- Left Borderless Icon Rail (Designi / Kadosh style) -->
+      <aside aria-label="Atalhos de ferramentas" class="hidden lg:block w-11 shrink-0">
+        <div class="sticky top-32 flex flex-col items-center gap-gutter-sm py-2">
+          <button type="button" data-rail-filter="all" title="Home" aria-label="Home" class="rail-btn w-10 h-10 rounded-lg bg-light-on-primary text-dark-background flex items-center justify-center transition-colors duration-state-change">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
+              <path d="M10.4 3.4a2.6 2.6 0 0 1 3.2 0l6.4 5A2.6 2.6 0 0 1 21 10.45V18a3 3 0 0 1-3 3h-3.2a1.2 1.2 0 0 1-1.2-1.2v-4.3a1.6 1.6 0 0 0-3.2 0v4.3A1.2 1.2 0 0 1 9.2 21H6a3 3 0 0 1-3-3v-7.55a2.6 2.6 0 0 1 1-2.05l6.4-5Z"></path>
+            </svg>
+          </button>
+          <button type="button" data-rail-filter="categorias" title="Categorias" aria-label="Categorias" class="rail-btn w-10 h-10 rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
+              <path d="M3 7.2A3.2 3.2 0 0 1 6.2 4h2.5c.9 0 1.75.42 2.3 1.13l.65.87c.28.38.73.6 1.2.6H17.8A2.7 2.7 0 0 1 20.5 9.3v.7H6.8a2.8 2.8 0 0 0-2.68 1.98L3 15.6V7.2Z"></path>
+              <path d="M4.6 12.6A2.2 2.2 0 0 1 6.72 11H20.3a1.9 1.9 0 0 1 1.83 2.42l-1.52 5.3A2.8 2.8 0 0 1 17.92 20H5.5A2.5 2.5 0 0 1 3.1 16.8l1.5-4.2Z"></path>
+            </svg>
+          </button>
+          <button type="button" data-rail-filter="aplicativos" title="Aplicativos" aria-label="Aplicativos" class="rail-btn w-10 h-10 rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="4.5" width="7.5" height="7.5" rx="2.4"></rect>
+              <rect x="12.5" y="2.5" width="9" height="9.5" rx="3"></rect>
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.4"></rect>
+              <rect x="12.5" y="13.5" width="7.5" height="7.5" rx="2.4"></rect>
+            </svg>
+          </button>
+          <button type="button" data-rail-filter="letras3d" title="Letras 3D" aria-label="Letras 3D" class="rail-btn w-10 h-10 rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <svg viewBox="0 0 24 24" class="w-[19px] h-[19px]" aria-hidden="true">
+              <rect x="2.5" y="6" width="14.5" height="14.5" rx="4" fill="currentColor" fill-opacity="0.45"></rect>
+              <text x="9.75" y="16" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.2" font-weight="800" letter-spacing="-0.3" fill="currentColor">3D</text>
+              <path d="M18.2 2c.25 1.9.9 2.55 2.8 2.8-1.9.25-2.55.9-2.8 2.8-.25-1.9-.9-2.55-2.8-2.8 1.9-.25 2.55-.9 2.8-2.8Z" fill="currentColor"></path>
+            </svg>
+          </button>
+          <button type="button" data-rail-filter="calendario" title="Calendário" aria-label="Calendário" class="rail-btn w-10 h-10 rounded-lg text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <svg viewBox="0 0 24 24" class="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M8 2.5a1 1 0 0 1 1 1V5h6V3.5a1 1 0 1 1 2 0V5h1a3.5 3.5 0 0 1 3.5 3.5v9A3.5 3.5 0 0 1 18 21H6a3.5 3.5 0 0 1-3.5-3.5v-9A3.5 3.5 0 0 1 6 5h1V3.5a1 1 0 0 1 1-1Zm-3.5 8v7A1.5 1.5 0 0 0 6 19h12a1.5 1.5 0 0 0 1.5-1.5v-7h-15Zm3.25 2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Zm4.25 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Zm4.25 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"></path>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <main class="flex-1 min-w-0 flex flex-col gap-section">
+
+        <!-- Sober, Borderless Hero Section (Designi composition + Bellator Blue highlight) -->
+        <section id="inicio" class="pt-gutter-xl pb-gutter-md text-center flex flex-col items-center gap-gutter-lg">
+
+          <div class="max-w-3xl mx-auto flex flex-col items-center gap-gutter-md">
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-headline-lg md:text-display-lg-mobile text-dark-on-surface text-balance">
+              <span style="background: linear-gradient(90deg, #FFFFFF 0%, #D8DCE6 50%, #7E8494 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Seu universo criativo,</span><br class="hidden sm:inline"> <span style="background: linear-gradient(90deg, #FFE066 0%, #F5A623 50%, #D96B08 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">para sua igreja</span> <span style="background: linear-gradient(90deg, #FFFFFF 0%, #D8DCE6 50%, #7E8494 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">em um só lugar.</span>
+            </h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="label-sm" class="font-body text-label-sm text-muted-gray text-balance max-w-lg">
+              Artes editáveis no Canva para cultos, conferências, jovens e Santa Ceia. Da ideia à publicação, sem complicação.
+            </p>
+          </div>
+
+          <!-- COMPONENT: searchbar-standard (Borderless Liquid Glass Pill) -->
+          <form id="hero-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm sm:gap-0 rounded-xl sm:rounded-full bg-dark-surface-container/75 backdrop-blur-xl p-1.5 sm:pl-gutter-lg focus-within:ring-2 focus-within:ring-bellator-blue/50 transition-colors duration-state-change">
+            <div class="flex items-center flex-1 min-w-0">
+              <span class="material-symbols-outlined text-muted-gray mr-gutter-sm shrink-0" aria-hidden="true">search</span>
+              <input id="search-input-01" type="search" aria-label="Busque por artes, cultos ou temas" placeholder="Pesquise por Culto, Santa Ceia, Jovens, Vigília..." class="w-full bg-transparent border-none text-dark-on-surface placeholder-muted-gray font-body text-body-md focus:ring-0 focus:outline-none">
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-gutter-sm pt-gutter-sm sm:pt-0 sm:pl-gutter-md">
+              <label for="format-select" class="sr-only">Formato</label>
+              <select id="format-select" aria-label="Formato" class="bg-transparent border-none text-dark-on-surface-variant font-label text-label-lg focus:ring-0 focus:outline-none cursor-pointer pr-6">
+                <option value="all" class="bg-dark-surface-container text-dark-on-surface">Formato</option>
+                <option value="feed" class="bg-dark-surface-container text-dark-on-surface">Feed (4:5)</option>
+                <option value="stories" class="bg-dark-surface-container text-dark-on-surface">Stories (9:16)</option>
+                <option value="telao" class="bg-dark-surface-container text-dark-on-surface">Telão (16:9)</option>
+              </select>
+
+              <button type="submit" aria-label="Buscar artes" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-variant transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg">Buscar</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Designi-Style Tools Strip with Side Fade + Fanned Category Cards -->
+        <section id="categorias" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col items-center gap-gutter-md">
+            <p class="font-label text-mono-sm tracking-wide text-muted-gray text-center" data-design-text-token="mono-sm">
+              As melhores ferramentas, dentro do Bereshit
+            </p>
+            <div class="relative w-fit max-w-full mx-auto px-8 overflow-hidden" style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.28) 10%, rgba(0, 0, 0, 0.72) 22%, black 34%, black 66%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.28) 90%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.28) 10%, rgba(0, 0, 0, 0.72) 22%, black 34%, black 66%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.28) 90%, transparent 100%);">
+              <div class="flex items-center justify-center gap-gutter-lg py-1 whitespace-nowrap">
+                <span class="inline-flex items-center gap-gutter-xs text-dark-on-surface">
+                  <span class="w-5 h-5 rounded-full bg-light-on-primary text-dark-background flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2.5C6.75 2.5 2.5 6.53 2.5 11.5c0 3.74 2.48 6.8 5.95 7.45 1.1.2 1.85-.82 1.56-1.9l-.17-.63c-.22-.82.34-1.63 1.18-1.72 1.18-.12 2.25.27 2.86 1.07.47.62.45 1.48-.05 2.1-.66.81-.06 2.04.98 1.97C18.92 19.55 21.5 15.88 21.5 11.5c0-4.97-4.25-9-9.5-9Z"></path>
+                      <circle cx="7.5" cy="10.5" r="0.9" fill="currentColor" stroke="none"></circle>
+                      <circle cx="10.5" cy="7" r="0.9" fill="currentColor" stroke="none"></circle>
+                      <circle cx="14.7" cy="7.2" r="0.9" fill="currentColor" stroke="none"></circle>
+                      <circle cx="17.2" cy="10.8" r="0.9" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                  </span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Canva Editável</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs text-dark-on-surface">
+                  <span class="w-5 h-5 rounded-full bg-light-on-primary text-dark-background flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" aria-hidden="true">
+                      <rect x="2.5" y="6" width="14.5" height="14.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"></rect>
+                      <text x="9.75" y="16" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.2" font-weight="800" letter-spacing="-0.3" fill="currentColor">3D</text>
+                      <path d="M18.2 2c.25 1.9.9 2.55 2.8 2.8-1.9.25-2.55.9-2.8 2.8-.25-1.9-.9-2.55-2.8-2.8 1.9-.25 2.55-.9 2.8-2.8Z" fill="currentColor"></path>
+                    </svg>
+                  </span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Letras 3D</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs text-dark-on-surface">
+                  <span class="w-5 h-5 rounded-full bg-light-on-primary text-dark-background flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 16.5H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"></path>
+                      <path d="M7.5 19.5h4.5"></path>
+                      <rect x="14.5" y="9" width="6.5" height="11" rx="2"></rect>
+                    </svg>
+                  </span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Mockups</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs text-dark-on-surface">
+                  <span class="w-5 h-5 rounded-full bg-light-on-primary text-dark-background flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.5 3.5c.55 4.2 1.8 5.45 6 6-4.2.55-5.45 1.8-6 6-.55-4.2-1.8-5.45-6-6 4.2-.55 5.45-1.8 6-6Z"></path>
+                      <path d="M18 13.5c.3 2.15.95 2.8 3.1 3.1-2.15.3-2.8.95-3.1 3.1-.3-2.15-.95-2.8-3.1-3.1 2.15-.3 2.8-.95 3.1-3.1Z"></path>
+                    </svg>
+                  </span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Imagens com IA</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative group/categories">
+            <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-md items-stretch">
+
+            <!-- Category 1: Cultos -->
+            <button type="button" data-category-filter="cultos" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_17.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_1.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_18.png" alt="Cultos" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Cultos</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+124 artes</span>
+              </div>
+            </button>
+
+            <!-- Category 2: Jovens -->
+            <button type="button" data-category-filter="jovens" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_2.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_3.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_4.png" alt="Jovens" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Jovens</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+86 artes</span>
+              </div>
+            </button>
+
+            <!-- Category 3: Santa Ceia -->
+            <button type="button" data-category-filter="ceia" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_5.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_6.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_7.png" alt="Santa Ceia" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Santa Ceia</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+54 artes</span>
+              </div>
+            </button>
+
+            <!-- Category 4: Virada -->
+            <button type="button" data-category-filter="virada" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_8.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_9.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_10.png" alt="Virada" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Virada</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+92 artes</span>
+              </div>
+            </button>
+
+            <!-- Category 5: Mulheres -->
+            <button type="button" data-category-filter="mulheres" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_11.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_12.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_13.png" alt="Mulheres" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Mulheres</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+68 artes</span>
+              </div>
+            </button>
+
+            <!-- Category 6: Missões -->
+            <button type="button" data-category-filter="missoes" class="category-card group rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl px-gutter-md pt-gutter-lg pb-gutter-md flex flex-col items-center text-center gap-gutter-md hover:bg-dark-surface-container transition-colors duration-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <div class="relative w-24 h-20 flex items-center justify-center">
+                <img src="/bereshit/image_14.png" alt class="absolute w-14 h-16 object-cover rounded-md -rotate-12 -translate-x-5 opacity-75">
+                <img src="/bereshit/image_19.png" alt class="absolute w-14 h-16 object-cover rounded-md rotate-12 translate-x-5 opacity-75">
+                <img src="/bereshit/image_15.png" alt="Missões" class="relative z-10 w-16 h-20 object-cover rounded-md shadow-lg group-hover:-translate-y-1 transition-transform duration-card-hover">
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-lg text-dark-on-surface group-hover:text-dark-primary transition-colors" data-design-text-token="label-lg">Missões</span>
+                <span class="font-label text-mono-sm text-muted-gray tabular-nums" data-design-text-token="mono-sm">+45 artes</span>
+              </div>
+            </button>
+
+            </div>
+
+            <!-- Hover navigation arrow (matching reference) -->
+            <button type="button" id="categories-next-btn" aria-label="Ver mais categorias" class="hidden lg:flex items-center justify-center absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-dark-surface-container-highest/95 backdrop-blur-xl text-dark-on-surface shadow-xl opacity-0 pointer-events-none group-hover/categories:opacity-100 group-hover/categories:pointer-events-auto hover:bg-dark-surface-variant hover:scale-105 transition-all duration-state-change focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DesignCup-style Poster Grid (No titles on artworks, clean full-bleed posters) -->
+        <section id="novidades" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Novidades da Semana</h2>
+              <p class="font-body text-label-sm text-muted-gray" data-design-text-token="label-sm">Artes recém adicionadas na plataforma.</p>
+            </div>
+
+            <a href="/todas-artes" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-muted-gray hover:text-dark-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Ver mais</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div id="posters-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md items-stretch">
+
+            <!-- Poster 1: Jovens (Vibrant Lime/Purple) -->
+            <article data-category="jovens" data-format="feed stories canva" data-title="Culto de Jovens" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_2.png" alt="Arte Culto de Jovens" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 2: Mulheres (Purple/Lilac) -->
+            <article data-category="mulheres" data-format="feed stories canva" data-title="Culto de Mulheres" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_20.png" alt="Arte Culto de Mulheres" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 3: Santa Ceia (Fiery Gold/Dark) -->
+            <article data-category="ceia" data-format="feed psd" data-title="Quinta Santa Ceia" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_5.png" alt="Arte Quinta Santa Ceia" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 4: Virada (Electric Blue) -->
+            <article data-category="virada" data-format="feed stories canva" data-title="Culto da Virada" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_8.png" alt="Arte Culto da Virada" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 5: Cultos (Warm Gold/Brown) -->
+            <article data-category="cultos" data-format="feed canva" data-title="Culto de Ensino" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_16.png" alt="Arte Culto de Ensino" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 6: Missões (Warm Amber) -->
+            <article data-category="missoes" data-format="feed canva" data-title="Culto de Missões" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_14.png" alt="Arte Culto de Missões" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 7: Santa Ceia (Bold Crimson) -->
+            <article data-category="ceia" data-format="feed stories psd" data-title="Culto de Santa Ceia" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_6.png" alt="Arte Culto de Santa Ceia" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 8: Cultos (Deep Blue Avivamento) -->
+            <article data-category="cultos" data-format="feed psd" data-title="Avivamento" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_21.png" alt="Arte Avivamento" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 9: Mulheres (Clean Blush/White Floral) -->
+            <article data-category="mulheres" data-format="feed stories canva" data-title="Encontro de Mulheres" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_11.png" alt="Arte Encontro de Mulheres" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Poster 10: Jovens (Orange Spotlight) -->
+            <article data-category="jovens" data-format="feed psd" data-title="Culto de Jovens" class="poster-card group relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-dark-surface-container-high cursor-pointer">
+              <img src="/bereshit/image_3.png" alt="Arte Culto de Jovens" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-card-hover">
+              <span class="absolute top-2.5 right-2.5 w-5 h-5 flex items-center justify-center drop-shadow-md" title="Modelo Pro">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
+                  <path fill="#FFA726" d="M12 1.5l2.2 1.8 2.8-.4 1.2 2.6 2.6 1.2-.4 2.8L22.5 12l-1.8 2.2.4 2.8-2.6 1.2-1.2 2.6-2.8-.4L12 22.5l-2.2-1.8-2.8.4-1.2-2.6-2.6-1.2.4-2.8L1.5 12l1.8-2.2-.4-2.8 2.6-1.2 1.2-2.6 2.8.4L12 1.5z"></path>
+                  <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.2l2.3 2.3 4.9-5"></path>
+                </svg>
+              </span>
+              <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-state-change">
+                <button type="button" aria-label="Favoritar arte" class="fav-btn w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+                <button type="button" aria-label="Salvar arte" class="w-8 h-8 rounded-full bg-dark-background/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center hover:text-bellator-glow transition-colors">
+                  <span class="material-symbols-outlined text-title-md">bookmark</span>
+                </button>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Empty filter state -->
+          <div id="empty-state" hidden class="rounded-xl bg-dark-surface-container/60 backdrop-blur-xl p-gutter-xl text-center">
+            <p class="font-title text-title-md text-dark-on-surface mb-gutter-xs" data-design-text-token="title-md">Nenhuma arte encontrada com esse filtro</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant mb-gutter-md" data-design-text-token="body-md">Tente buscar outro tema ou limpe os filtros para ver todos os modelos.</p>
+            <button id="reset-filters-btn" type="button" class="px-gutter-lg py-2 rounded-full bg-gradient-to-r from-pack-blue to-pack-cyan text-light-on-primary font-label text-label-lg hover:bg-bellator-glow transition-colors">
+              <span data-design-text-token="label-lg">Mostrar todas as artes</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  

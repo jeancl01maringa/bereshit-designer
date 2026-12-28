@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .fade-edges {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+  
+body{background:#050507;color:#f3f4f8;font-family:Inter,sans-serif}section{scroll-margin-top:90px}dialog::backdrop{background:#050507db}dialog{background:#111216;color:white;border-radius:16px;padding:16px;max-width:min(94vw,520px)}dialog img{max-height:74vh;object-fit:contain;margin:auto} dialog button{padding:8px 16px} @media(max-width:415px){header>div:first-child{padding-inline:12px;gap:6px}header a[href="#inicio"] span.font-headline{font-size:15px}header [data-component-id="button-primary"]{padding-inline:14px}}
+.category-card[aria-pressed=true]{outline:2px solid #6889ff}.poster-card:focus-within>div{opacity:1}@media(hover:none){.poster-card>div{opacity:1}}

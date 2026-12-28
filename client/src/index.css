@@ -1,0 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Classe para esconder a barra de rolagem mas permitir rolagem */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    /* IE e Edge */
+    scrollbar-width: none;
+    /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari e Opera */
+  }
+}
+
+/* Container global padrão para todas as páginas - otimizado para diferentes tamanhos de tela */
+@layer components {
+  .container-global {
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  /* Para telas 1920px (como a sua) - reduz margens laterais */
+  @media (min-width: 1600px) {
+    .container-global {
+      max-width: 1700px;
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  /* Para telas médias */
+  @media (max-width: 1400px) {
+    .container-global {
+      max-width: 100%;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  /* Para tablets */
+  @media (max-width: 1024px) {
+    .container-global {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+  }
+
+  /* Para mobile */
+  @media (max-width: 768px) {
+    .container-global {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --primary: 47 27% 54%;
+    /* #AA9C6A */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --ring: 47 27% 54%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 0 0% 7%;
+    /* #121212 */
+    --foreground: 0 0% 81.2%;
+    /* #CFCFCF */
+    --card: 0 0% 11%;
+    /* #1C1C1C */
+    --card-foreground: 0 0% 81.2%;
+    --popover: 0 0% 11%;
+    --popover-foreground: 0 0% 81.2%;
+    --primary: 47 27% 54%;
+    /* #AA9C6A */
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 47 27% 54%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    @apply antialiased bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+  }
+
+  /* Fix for WebKit autofill in dark mode */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+    -webkit-text-fill-color: hsl(var(--foreground)) !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@layer components {
+  .hover-card {
+    @apply transition-all duration-200 ease-in-out cursor-pointer;
+  }
+
+  .hover-card:hover {
+    @apply transform scale-[1.03] shadow-[0_8px_20px_rgba(0, 0, 0, 0.1)];
+  }
+
+  .bg-secondary-light {
+    @apply bg-secondary;
+  }
+
+  .text-primary-brown {
+    @apply text-primary;
+  }
+
+  .text-dark {
+    @apply text-foreground;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground rounded-full px-4 py-2 hover:bg-primary/90 transition-colors shadow-sm;
+  }
+
+  .category-badge {
+    @apply text-xs font-medium px-3 py-1 rounded-full shadow-sm;
+  }
+}
+
+@layer components {
+
+  /* Estilos para o grid de imagens */
+  .image-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: none;
+    border: none;
+  }
+
+  .image-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    /* Removido object-fit: cover para manter proporção original das imagens */
+  }
+
+  .badge-premium {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    background: #fef3c8 !important;
+    color: #e7b36a !important;
+    border-radius: 50% !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10 !important;
+    /* Z-index moderado apenas dentro do card */
+    pointer-events: none !important;
+    /* Evitar que bloqueie cliques */
+  }
+
+  .hover-actions {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .image-card:hover .hover-actions {
+    opacity: 1;
+  }
+}
+.dark{--background:240 17% 2.35%;--foreground:228 26% 96%;--card:228 13% 7.65%;--card-foreground:228 26% 96%;--primary:223 100% 56%;--primary-foreground:0 0% 100%;--muted:230 12% 10%;--muted-foreground:0 0% 60%;--radius:16px}
