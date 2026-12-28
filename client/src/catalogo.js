@@ -16,10 +16,12 @@ function filter() {
   for (const card of grid.children) {
     const data = card.dataset
     const query = normalize(input.value)
-    const words = normalize(data.title+' '+data.category+' '+data.format+' '+(data.files||''))
+    const words = normalize([data.title,data.category,data.format,data.files,data.tags].join(' '))
+    const matchTool = !tool || words.includes(tool) ||
+      (tool==='imagens com ia' && /\b(ia|inteligencia artificial)\b/.test(words))
     card.hidden = Boolean((category && category!==data.category) ||
       (format.value!=='all' && !JSON.parse(data.files || '[]').includes(format.value)) ||
-      (tool && !words.includes(tool)) || !words.includes(query))
+      !matchTool || !words.includes(query))
     if (!card.hidden) total++
   }
   select('#empty-state').hidden = total>0

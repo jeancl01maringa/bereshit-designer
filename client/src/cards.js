@@ -33,6 +33,7 @@ export function createCard(template,p){
     const card=template.cloneNode(true)
     card.dataset.id=String(p.id)
     card.dataset.title=p.title
+    card.dataset.tags=Array.isArray(p.tags) ? p.tags.map(t=>typeof t==='string'?t:t?.name).join(' ') : ''
     card.dataset.files=JSON.stringify(fileTypes(p))
     card.dataset.category=normalize(p.categoryName||p.category?.name||'').replace('santa ceia','ceia')
     card.dataset.format=normalize(p.formato||'feed').replace('cartaz','cartaz feed')+' '+normalize(String(p.format||''))

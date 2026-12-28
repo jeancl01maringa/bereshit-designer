@@ -71,9 +71,24 @@ header > .max-w-7xl { max-width: none; }
 #header-search-form, #header-search-input { min-width: 0; }
 #header-search-form { max-width: 42rem; }
 header { box-shadow: 0 1px #ffffff0a; }
+header > nav.max-w-7xl {
+  height:44px;
+  padding-top:4px;
+  gap:clamp(24px,2.05vw,38px);
+}
+header > nav.max-w-7xl a { font-size:14px; line-height:20px; white-space:nowrap; }
+@media (min-width:768px) and (max-width:1023px) {
+  section { scroll-margin-top:168px; }
+}
 
 @media (min-width: 1024px) {
-  header > nav.max-w-7xl { padding-left: 84px; }
+  header > div.max-w-7xl {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) min(45rem, 100% - 776px) minmax(0,1fr);
+  }
+  header > div.max-w-7xl > a { justify-self:start; }
+  header > div.max-w-7xl > div { justify-self:end; white-space:nowrap; }
+  header #header-search-form.bd-search { max-width:none; }
   header + .max-w-7xl {
     max-width: none;
     margin-left: 60px;
@@ -82,7 +97,7 @@ header { box-shadow: 0 1px #ffffff0a; }
   }
   header + .max-w-7xl > aside {
     position: fixed;
-    inset: 100px auto 0 0;
+    inset: 108px auto 0 0;
     width: 60px;
     overflow-y: auto;
     padding-block: 4px;
@@ -93,5 +108,14 @@ header { box-shadow: 0 1px #ffffff0a; }
     max-width: 1164px;
     margin-inline: auto;
   }
-  section { scroll-margin-top: 112px; }
+  section { scroll-margin-top: 120px; }
+}
+@media (min-width:1024px) and (max-width:1249px) {
+  header > div.max-w-7xl {
+    padding-inline:16px;
+    column-gap:10px;
+    grid-template-columns:minmax(0,1fr) min(30rem, 100% - 620px) minmax(0,1fr);
+  }
+  header > div.max-w-7xl > div { gap:4px; }
+  header > div.max-w-7xl > div > :is(a,button) { padding-inline:8px; }
 }
