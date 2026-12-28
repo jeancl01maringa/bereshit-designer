@@ -55,7 +55,19 @@ select('[data-component-id="button-primary"]').onclick=()=>location.assign('/aut
 const params=new URLSearchParams(location.search)
 input.value=compact.value=params.get('busca')||''
 tool=normalize(params.get('ferramenta')||'')
-if(input.value||tool) scroll('novidades')
+const previous = history.state?.bereshitFeed
+if(previous){
+  input.value=compact.value=previous.query
+  category=previous.category
+  tool=previous.tool
+  format.value=previous.format
+}else if(input.value||tool) scroll('novidades')
+grid.addEventListener('click',event=>{
+  if(!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey)return
+  history.replaceState({...history.state,bereshitFeed:{
+    query:input.value,category,tool,format:format.value,y:window.scrollY
+  }},'')
+})
 function prepare(){
   for (const card of grid.children) {
     const img=card.querySelector('img')
@@ -123,4 +135,6 @@ async function loadCatalog(){
     grid.replaceChildren(...cards);prepare()
   }else{grid.replaceChildren();filter()}
 }
-loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.'))
+loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.')).finally(()=>{
+  if(previous) requestAnimationFrame(()=>window.scrollTo({top:previous.y,behavior:'instant'}))
+})
