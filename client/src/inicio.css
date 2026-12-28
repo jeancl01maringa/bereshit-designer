@@ -3,7 +3,15 @@
 @tailwind utilities;
 
 #ferramentas { max-width:64rem; }
-#tools-category-select { color-scheme:dark; max-width:15rem; padding-right:12px; }
+#tools-category-select { color-scheme:dark; max-width:15rem; padding-right:32px; }
+#tools-grid h2 + span { max-width:100%; }
+#tools-grid article:has([data-badge]:not([hidden])) h2 + span { width:min(139px,100%); text-wrap:balance; }
+#tools-grid [data-identity] { flex:1; }
+#tools-grid [data-badge]:not([hidden]) { margin-left:auto; }
+@media(min-width:901px) and (max-width:1000px), (min-width:1024px) and (max-width:1090px), (max-width:360px){
+  #tools-grid article>div:first-child { flex-wrap:wrap; }
+  #tools-grid [data-identity] { min-width:145px; }
+}
 #tools-grid article, #tool-groups button { min-width:0; overflow-wrap:anywhere; }
 #tools-grid article:not(:has([data-badge]:not([hidden]))) [data-identity] { align-items:flex-start; }
 #tool-groups [aria-pressed=true] { outline:1px solid #6889ff; }
