@@ -1,3 +1,4 @@
+import Busca from "@/CatalogSearch";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "wouter";
@@ -539,32 +540,6 @@ export default function Header() {
     location.startsWith('/edicoes-recentes') || location.startsWith('/assinatura');
   const [showScrollSearchBar, setShowScrollSearchBar] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedFormat, setSelectedFormat] = useState("all");
-  const [showFormatDropdown, setShowFormatDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const formats = [
-    { id: "all", name: "Formato" },
-    { id: "feed", name: "Feed" },
-    { id: "poster", name: "Cartaz" },
-    { id: "stories", name: "Stories" },
-    { id: "images", name: "Imagens" }
-  ];
-
-  const getFormatName = (formatId: string) => {
-    return formats.find(f => f.id === formatId)?.name || "Formato";
-  };
-
-  const handleScrollSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/todas-artes?search=${encodeURIComponent(searchQuery.trim())}&format=${selectedFormat}`);
-    } else {
-      navigate("/todas-artes");
-    }
-  };
-
   useEffect(() => {
     const handleScroll = () => {
       // Só mostra a barra de pesquisa scroll na homepage
@@ -579,20 +554,6 @@ export default function Header() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location]);
-
-  // Fechar dropdown quando clicar fora
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowFormatDropdown(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   return (
     <header className="bg-background/80 backdrop-blur-md sticky top-0 z-50 overflow-visible border-b border-border">
@@ -609,60 +570,7 @@ export default function Header() {
           {/* Links de navegação ou barra de pesquisa scroll - centralizado */}
           <div className="flex-1 flex justify-center px-8">
             {showScrollSearchBar ? (
-              <form onSubmit={handleScrollSearch} className="relative flex items-center max-w-xl w-full">
-                <input
-                  type="text"
-                  placeholder="Busque por artes, categorias, temas..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-4 px-6 pr-48 rounded-xl border border-border bg-card/90 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-[#AA5E2F]/40 focus:border-[#AA5E2F] transition-all font-sans text-base placeholder:text-gray-400"
-                />
-
-                {/* Format Dropdown - Positioned to the right */}
-                <div className="absolute right-16 top-1/2 -translate-y-1/2 border-l border-border pl-4">
-                  <div className="relative" ref={dropdownRef}>
-                    <button
-                      type="button"
-                      onClick={() => setShowFormatDropdown(!showFormatDropdown)}
-                      className="flex items-center justify-between text-sm font-medium px-3 py-2 min-w-[110px] text-muted-foreground bg-transparent hover:bg-muted rounded-md transition-colors duration-150 focus:outline-none"
-                    >
-                      <span>{getFormatName(selectedFormat)}</span>
-                      <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground" />
-                    </button>
-
-                    {showFormatDropdown && (
-                      <div className="absolute right-0 mt-2 w-44 bg-card border border-border rounded-lg shadow-xl z-[9999]">
-                        <div className="py-2">
-                          {formats.map(format => (
-                            <button
-                              key={format.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedFormat(format.id);
-                                setShowFormatDropdown(false);
-                              }}
-                              className={`w-full text-left px-4 py-3 text-sm transition-colors duration-150 flex items-center gap-3
-                                ${format.id === selectedFormat
-                                  ? 'bg-muted text-foreground font-medium border-l-2 border-gray-400'
-                                  : 'text-muted-foreground hover:bg-muted'}`}
-                            >
-                              <span>{format.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Search Button */}
-                <button
-                  type="submit"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#1a1d29] text-white px-4 py-2.5 rounded-lg hover:bg-[#151821] transition-colors text-sm font-medium flex items-center gap-2"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-              </form>
+              <Busca />
             ) : (
               <NavLinks />
             )}
@@ -708,33 +616,7 @@ export default function Header() {
           />
 
           <div className="relative w-full max-w-sm animate-in fade-in zoom-in-95 duration-200">
-            <form onSubmit={(e) => { handleScrollSearch(e); setIsMobileSearchOpen(false); }} className="space-y-4">
-              <div className="relative flex items-center w-full">
-                <Search className="absolute left-4 w-5 h-5 text-muted-foreground" />
-                <input
-                  type="text"
-                  placeholder="Busque por arquivos"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-14 pl-12 pr-12 bg-[#121212] border border-primary rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground shadow-lg"
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  onClick={() => { setIsMobileSearchOpen(false); setSearchQuery(""); }}
-                  className="absolute right-3 p-2 text-muted-foreground hover:text-foreground rounded-full hover:bg-white/10 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full h-14 bg-primary text-white font-semibold text-lg rounded-2xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
-              >
-                Buscar
-              </button>
-            </form>
+            <Busca />
           </div>
         </div>,
         document.body

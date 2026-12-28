@@ -1,3 +1,4 @@
+import { mountSearch } from './busca.js'
 import './inicio.css'
 import layout from './inicio.html?raw'
 import detail from './arte.html?raw'
@@ -11,9 +12,10 @@ for (const a of header.querySelectorAll('a[href^="#"]')) {
     ? '/?ferramenta=' + encodeURIComponent(a.textContent.trim()) + '#novidades'
     : '/' + a.hash
 }
+const fileFormat = mountSearch([q('#header-search-form')])
 q('#header-search-form').onsubmit = event => {
   event.preventDefault()
-  location.assign('/?busca=' + encodeURIComponent(q('#header-search-input').value.trim()) + '#novidades')
+  location.assign('/?busca=' + encodeURIComponent(q('#header-search-input').value.trim()) + '&formato=' + encodeURIComponent(fileFormat.value) + '#novidades')
 }
 header.querySelector('[data-component-id="button-secondary"]').onclick = () => location.assign('/auth/register')
 header.querySelector('[data-component-id="button-primary"]').onclick = () => location.assign('/auth/login')

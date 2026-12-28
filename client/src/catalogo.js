@@ -1,9 +1,12 @@
+import { mountSearch } from './busca.js'
 import { prepareCards, createCard } from './cards.js'
 const select = s => document.querySelector(s)
 const all = s => Array.from(document.querySelectorAll(s))
 const input = select('#search-input-01')
 const compact = select('#header-search-input')
-const format = select('#format-select')
+const params=new URLSearchParams(location.search)
+const previous = history.state?.bereshitFeed
+const format = mountSearch([compact.form,input.form],previous?.format || params.get('formato') || 'all',filter)
 const grid = select('#posters-grid')
 const template = grid.firstElementChild.cloneNode(true)
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
@@ -13,9 +16,9 @@ function filter() {
   for (const card of grid.children) {
     const data = card.dataset
     const query = normalize(input.value)
-    const words = normalize(data.title+' '+data.category+' '+data.format)
+    const words = normalize(data.title+' '+data.category+' '+data.format+' '+(data.files||''))
     card.hidden = Boolean((category && category!==data.category) ||
-      (format.value!=='all' && !data.format.includes(format.value)) ||
+      (format.value!=='all' && !JSON.parse(data.files || '[]').includes(format.value)) ||
       (tool && !words.includes(tool)) || !words.includes(query))
     if (!card.hidden) total++
   }
@@ -33,7 +36,6 @@ for (const field of [input,compact]) {
   field.oninput=()=>{input.value=compact.value=field.value;category=tool='';filter()}
   field.form.onsubmit=e=>{e.preventDefault();filter();scroll('novidades')}
 }
-format.onchange=filter
 for(const btn of all('.category-card')) btn.onclick=()=>{
   const next=category===btn.dataset.categoryFilter?'':btn.dataset.categoryFilter
   reset();category=next;filter();scroll('novidades')
@@ -54,16 +56,14 @@ for(const btn of all('.rail-btn')) btn.onclick=()=>{
 select('#categories-next-btn').onclick=()=>location.assign('/categorias')
 select('[data-component-id="button-secondary"]').onclick=()=>location.assign('/auth/register')
 select('[data-component-id="button-primary"]').onclick=()=>location.assign('/auth/login')
-const params=new URLSearchParams(location.search)
 input.value=compact.value=params.get('busca')||''
 tool=normalize(params.get('ferramenta')||'')
-const previous = history.state?.bereshitFeed
 if(previous){
   input.value=compact.value=previous.query
   category=previous.category
   tool=previous.tool
   format.value=previous.format
-}else if(input.value||tool) scroll('novidades')
+}else if(input.value||tool||format.value!=='all') scroll('novidades')
 grid.addEventListener('click',event=>{
   if(!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey)return
   history.replaceState({...history.state,bereshitFeed:{
@@ -102,5 +102,6 @@ async function loadCatalog(){
   }else{grid.replaceChildren();filter()}
 }
 loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.')).finally(()=>{
+  if(!previous && (input.value||tool||format.value!=='all'))scroll('novidades')
   if(previous) requestAnimationFrame(()=>window.scrollTo({top:previous.y,behavior:'instant'}))
 })

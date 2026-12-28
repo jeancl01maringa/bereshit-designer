@@ -1,3 +1,4 @@
+import { mountSearch, fileTypes } from './busca.js'
 import layout from './inicio.html?raw'
 import directory from './categorias.html?raw'
 import { prepareCards, createCard } from './cards.js'
@@ -14,7 +15,6 @@ q('#root').replaceChildren(shell.content)
 const grid = q('#categories-grid')
 const input = q('#search-input-01')
 const compact = q('#header-search-input')
-const format = q('#format-select')
 const clear = q('#clear-search')
 const status = q('#status')
 const params = new URLSearchParams(location.search)
@@ -22,8 +22,7 @@ const slug = decodeURIComponent(location.pathname.split('/')[2] || '')
 const title = q('#directory h1 span')
 document.title = 'Categorias | Bereshit Designer'
 input.value = compact.value = params.get('busca') || ''
-format.value = params.get('formato') || 'all'
-if (!format.value) format.value = 'all'
+const format = mountSearch([compact.form,input.form],params.get('formato') || 'all',search)
 
 for (const a of document.querySelectorAll('header a[href^="#"]')) {
   a.href = a.hash === '#novidades' ? '/?ferramenta='+encodeURIComponent(a.textContent.trim())+'#novidades' : '/'
@@ -77,8 +76,7 @@ function render() {
   for (const {category, posts} of groups) {
     const matchesName = normalize(category.name).includes(query)
     const matches = posts.filter(p => {
-      const type = normalize(p.formato || 'cartaz')
-      const fits = format.value==='all' || type.includes(format.value) || (format.value==='feed' && type==='cartaz')
+      const fits = format.value==='all' || fileTypes(p).includes(format.value)
       return fits && (matchesName || normalize(p.title).includes(query))
     })
     if (slug) {
@@ -111,7 +109,6 @@ for (const field of [input,compact]) {
     q('#results').scrollIntoView({behavior:'smooth'})
   }
 }
-format.onchange = search
 clear.onclick = () => { input.value = compact.value = ''; format.value='all'; search(); input.focus() }
 q('#results').addEventListener('click',event=>{
   if (event.target.closest('a')) history.replaceState({scrollY:window.scrollY},'')

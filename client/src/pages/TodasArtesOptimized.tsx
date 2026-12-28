@@ -1,3 +1,5 @@
+import Busca from "@/CatalogSearch";
+import { fileTypes } from "@/busca.js";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -105,14 +107,7 @@ export default function TodasArtesOptimized() {
     }
 
     if (format && format !== 'all') {
-      // Mapear os formatos da home para os filtros da página
-      const formatMap: Record<string, string> = {
-        'feed': 'Feed',
-        'poster': 'Cartaz',
-        'stories': 'Stories',
-        'images': 'Imagens'
-      };
-      setSelectedFormat(formatMap[format] || 'all');
+      setSelectedFormat(format.toLowerCase());
     }
 
     // Scroll para o topo quando carregar com parâmetros de pesquisa
@@ -142,17 +137,6 @@ export default function TodasArtesOptimized() {
 
   const columns = useResponsiveColumns();
 
-  // Extrair formatos únicos dos posts existentes
-  const availableFormats = useMemo(() => {
-    const formats: string[] = [];
-    posts.forEach(post => {
-      if (post.formato && !formats.includes(post.formato)) {
-        formats.push(post.formato);
-      }
-    });
-    return formats.sort();
-  }, [posts]);
-
   // Filtrar e paginar posts com otimização
   const { filteredPosts, totalPages, paginatedPosts, columnArrays } = useMemo(() => {
     let allPosts = [...posts];
@@ -163,7 +147,7 @@ export default function TodasArtesOptimized() {
     }
 
     if (selectedFormat !== "all") {
-      allPosts = allPosts.filter(post => post.formato === selectedFormat);
+      allPosts = allPosts.filter(post => fileTypes(post).includes(selectedFormat));
     }
 
     if (selectedType !== "all") {
@@ -279,21 +263,10 @@ export default function TodasArtesOptimized() {
         {/* Filtros Desktop */}
         <div className="hidden md:block bg-card rounded-lg shadow-sm border p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {/* Campo de Pesquisa */}
-            <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">
-                Pesquisar por título
-              </label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Ex: Flyer, Social Media..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+            <div className="col-span-full">
+              <Busca query={searchTerm} format={selectedFormat} onSearch={(text,format)=>{
+                setSearchTerm(text); setSelectedFormat(format); setCurrentPage(1);
+              }} />
             </div>
 
             {/* Filtro de Categoria */}
@@ -310,26 +283,6 @@ export default function TodasArtesOptimized() {
                   {categories.map((category) => (
                     <SelectItem key={category.id} value={category.id.toString()}>
                       {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Filtro de Formato */}
-            <div>
-              <label className="block text-sm font-medium text-muted-foreground mb-2">
-                Formato
-              </label>
-              <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Todos os formatos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os formatos</SelectItem>
-                  {availableFormats.map((format) => (
-                    <SelectItem key={format} value={format}>
-                      {format}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -384,22 +337,11 @@ export default function TodasArtesOptimized() {
         {/* Filtros Mobile */}
         <div className="md:hidden bg-card rounded-lg shadow-sm border p-4 mb-8">
           {/* Pesquisa e Botão Filtros */}
-          <div className="flex gap-3 mb-4">
-            {/* Campo de Pesquisa */}
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-muted-foreground mb-2">
-                Pesquisar por título
-              </label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Ex: Flyer, Social Media..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+          <div className="grid gap-3 mb-4">
+            <div className="col-span-full">
+              <Busca query={searchTerm} format={selectedFormat} onSearch={(text,format)=>{
+                setSearchTerm(text); setSelectedFormat(format); setCurrentPage(1);
+              }} />
             </div>
 
             {/* Botão Filtros */}
@@ -433,26 +375,6 @@ export default function TodasArtesOptimized() {
                     {categories.map((category) => (
                       <SelectItem key={category.id} value={category.id.toString()}>
                         {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Filtro de Formato */}
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">
-                  Formato
-                </label>
-                <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Todos os formatos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos os formatos</SelectItem>
-                    {availableFormats.map((format) => (
-                      <SelectItem key={format} value={format}>
-                        {format}
                       </SelectItem>
                     ))}
                   </SelectContent>

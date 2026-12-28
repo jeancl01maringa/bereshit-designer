@@ -106,6 +106,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // API endpoints para formatos de arquivo (file_formats)
+  app.get('/api/file-formats', async (_req, res) => {
+    try {
+      const result = await pool.query(
+        'SELECT name, icon FROM file_formats WHERE is_active AND btrim(name) <> $1 ORDER BY id',
+        ['']
+      );
+      res.set('Cache-Control', 'no-store').json(result.rows);
+    } catch {
+      res.status(503).json({ message: 'Formatos indisponíveis' });
+    }
+  });
+
   app.get('/api/admin/file-formats', async (req, res) => {
     try {
       if (!req.isAuthenticated() || !(req.user?.isAdmin)) {
