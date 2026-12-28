@@ -35,16 +35,16 @@ export function mountAccount(){
   const dock = document.createElement('div')
   dock.className = 'mobile-dock'
   dock.innerHTML = '<a href="/">Início</a><a href="/categorias">Categorias</a><a href="/?ferramenta=Letras%203D#novidades">Letras 3D</a><button type="button" aria-expanded="false">☰ Menu</button><div hidden></div>'
-  const menu = dock.lastElementChild
+  const dockMenu = dock.lastElementChild
   for (const link of document.querySelectorAll('nav[aria-label="Categorias rápidas"] a')) {
     const item = link.cloneNode(true)
     if (item.hash === '#novidades') item.href='/?ferramenta='+encodeURIComponent(item.textContent.trim())+'#novidades'
     if (item.hash === '#inicio') item.href='/'
-    menu.append(item)
+    dockMenu.append(item)
   }
   dock.querySelector('button').onclick = event => {
-    menu.hidden = !menu.hidden
-    event.currentTarget.setAttribute('aria-expanded',String(!menu.hidden))
+    dockMenu.hidden = !dockMenu.hidden
+    event.currentTarget.setAttribute('aria-expanded',String(!dockMenu.hidden))
   }
   document.body.append(dock)
   let lastY = window.scrollY
