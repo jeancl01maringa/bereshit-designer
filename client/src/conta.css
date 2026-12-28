@@ -9,6 +9,11 @@
 #account-links { position:absolute;right:0;top:calc(100% + 10px);z-index:65;width:min(244px,90vw);padding:9px;border:1px solid #1e2026;border-radius:20px;background:#0c0d10;box-shadow:0 18px 50px #000b;max-height:calc(100dvh - 88px);overflow:auto;white-space:normal }
 #account-links :is(a,button,strong,small) { display:block;padding:10px 12px;border-radius:12px;width:100%;text-align:left;overflow-wrap:anywhere }
 #account-links strong { color:#b9bfcc }
+#account-links :is(a,button) {display:flex;align-items:center;gap:11px}
+#account-links .material-symbols-outlined {flex:none;font-size:17px;color:#a3a9b7;font-variation-settings:'FILL' 0,'wght' 350}
+#account-links hr {margin:5px 12px;border-color:#24262d}
+#account-links [data-support] {color:#fff}
+#account-links button .material-symbols-outlined {color:inherit}
 #account-links :is(a,button):hover { background:#1e2026 }
 #account-links button,#account-links small { color:#ff9797 }
 header:has(#account-links:not([hidden])) #header-search-form { z-index:0 }

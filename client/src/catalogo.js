@@ -42,7 +42,7 @@ for(const btn of all('.category-card')) btn.onclick=()=>{
   const next=category===btn.dataset.categoryFilter?'':btn.dataset.categoryFilter
   reset();category=next;filter();scroll('novidades')
 }
-for(const a of all('nav a')) a.onclick=()=>{
+for(const a of all('nav a:not([data-support])')) a.onclick=()=>{
   reset()
   if(a.hash==='#novidades') tool=normalize(a.textContent)
   filter()

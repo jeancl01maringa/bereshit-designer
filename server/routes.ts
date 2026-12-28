@@ -71,6 +71,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/webhook', (_req,res) => res.status(503).json({message:'Integração em configuração'}));
   setupAuth(app);
   app.use('/api/account', account);
+  // Only the public support contact is needed by the catalog.
+  app.get('/api/settings/numero_suporte', async (_req,res) => {
+    res.set('Cache-Control','no-store');
+    try {
+      const setting = await storage.getSetting('numero_suporte');
+      res.json(setting ? {value:setting.value} : null);
+    } catch {
+      res.sendStatus(503);
+    }
+  });
   app.use('/api/admin', (req,res,next) => {
     if (!req.isAuthenticated() || !req.user?.isAdmin) return res.sendStatus(403);
     next();

@@ -1,5 +1,6 @@
 import './conta.css'
 import {session,isPro} from './biblioteca.js'
+import {mountSupport} from './suporte.js'
 
 function mountQuickNavigation(header){
   const nav = header.querySelector(':scope > nav')
@@ -43,18 +44,21 @@ export function mountAccount(){
     </button>
     <div id="account-links" hidden>
       <strong></strong>
-      <a href="/admin" hidden>Painel administrativo</a>
-      <a href="/perfil">Minha conta</a>
-      <a href="/assinatura">Minha assinatura</a>
-      <a href="/curtidas">Curtidas</a>
-      <a href="/salvos">Salvos</a>
-      <a href="/seguindo">Seguindo</a>
-      <a href="/edicoes-recentes">Edições recentes</a>
-      <a href="/senha">Alterar senha</a>
-      <button type="button">Sair da conta</button>
+      <a href="/admin" hidden><span aria-hidden="true" class="material-symbols-outlined">dashboard</span>Painel administrativo</a>
+      <a href="/perfil"><span aria-hidden="true" class="material-symbols-outlined">person</span>Minha conta</a>
+      <a href="/assinatura"><span aria-hidden="true" class="material-symbols-outlined">workspace_premium</span>Minha assinatura</a>
+      <a href="/curtidas"><span aria-hidden="true" class="material-symbols-outlined">favorite</span>Curtidas</a>
+      <a href="/salvos"><span aria-hidden="true" class="material-symbols-outlined">bookmark</span>Salvos</a>
+      <a href="/seguindo"><span aria-hidden="true" class="material-symbols-outlined">group</span>Seguindo</a>
+      <a href="/edicoes-recentes"><span aria-hidden="true" class="material-symbols-outlined">history</span>Edições recentes</a>
+      <a href="/senha"><span aria-hidden="true" class="material-symbols-outlined">lock</span>Alterar senha</a>
+      <hr>
+      <a data-support hidden target="_blank" rel="noopener noreferrer"><img src="/whatsapp.svg" alt="" width="17" height="17">Suporte no WhatsApp</a>
+      <button type="button"><span aria-hidden="true" class="material-symbols-outlined">logout</span>Sair da conta</button>
       <small role="alert" hidden>Não foi possível sair. Tente novamente.</small>
     </div>`
   actions.append(account)
+  mountSupport()
   const trigger = account.firstElementChild
   const menu = account.lastElementChild
   const avatar = trigger.firstElementChild

@@ -1,3 +1,4 @@
+import { supportUrl } from '../suporte.js'
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -12,25 +13,13 @@ export function useSupportNumber() {
         return null;
       }
     },
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
-
-  const formatSupportNumber = (number: string) => {
-    // Remove all non-digit characters
-    const cleaned = number.replace(/\D/g, '');
-    // Return formatted for WhatsApp link
-    return cleaned;
-  };
-
-  const getSupportWhatsAppUrl = () => {
-    if (!supportSetting?.value) return null;
-    const cleanNumber = formatSupportNumber(supportSetting.value);
-    return `https://wa.me/55${cleanNumber}`;
-  };
 
   return {
     supportNumber: supportSetting?.value || null,
-    whatsappUrl: getSupportWhatsAppUrl(),
+    whatsappUrl: supportUrl(supportSetting?.value),
     isLoading,
   };
 }

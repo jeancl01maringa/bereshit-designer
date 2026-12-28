@@ -8,7 +8,6 @@ import {
   Heart,
   Bookmark,
   Users,
-  MessageSquare,
   Infinity,
   Crown
 } from 'lucide-react';
@@ -187,14 +186,14 @@ export function UserDropdownMenu({ isOpen, onClose }: UserDropdownMenuProps) {
           {whatsappUrl && (
             <li className="hover:bg-accent/50 transition-colors duration-200">
               <a
-                href={`${whatsappUrl}?text=Olá, preciso de ajuda!`}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full px-5 py-2.5 flex items-center gap-3"
                 onClick={onClose}
               >
-                <MessageSquare className="w-4 h-4 text-emerald-500" />
-                <p className="font-medium text-sm text-emerald-600 dark:text-emerald-500">Suporte por WhatsApp</p>
+                <img src="/whatsapp.svg" alt="" width="17" height="17" />
+                <p className="font-medium text-sm text-foreground">Suporte no WhatsApp</p>
               </a>
             </li>
           )}
