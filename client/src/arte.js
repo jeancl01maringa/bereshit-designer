@@ -17,7 +17,7 @@ q('#header-search-form').onsubmit = event => {
 }
 header.querySelector('[data-component-id="button-secondary"]').onclick = () => location.assign('/auth/register')
 header.querySelector('[data-component-id="button-primary"]').onclick = () => location.assign('/auth/login')
-const shortcuts = {all:'/', categorias:'/#categorias', aplicativos:'/ferramentas'}
+const shortcuts = {all:'/', categorias:'/categorias', aplicativos:'/ferramentas'}
 for (const btn of document.querySelectorAll('.rail-btn')) {
   btn.onclick = () => location.assign(shortcuts[btn.dataset.railFilter] || '/?ferramenta='+encodeURIComponent(btn.title)+'#novidades')
 }

@@ -5,14 +5,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { usePixelPageTracking } from "@/hooks/use-facebook-pixel";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
-import Categories from "@/pages/Categories";
-import CategoryDetailPage from "@/pages/CategoryDetailPage";
 import VideoClasses from "@/pages/VideoClasses";
 import More from "@/pages/More";
 import ArtworkDetail from "@/pages/ArtworkDetail";
 import { useEffect } from "react";
 
-function ArtDetailPage() {
+function CatalogPage() {
   // Navegações internas do Wouter também usam a entrada compartilhada do catálogo.
   useEffect(() => window.location.reload(), []);
   return null;
@@ -77,14 +75,14 @@ function Router() {
     <Switch>
       {/* Rotas Públicas */}
       <Route path="/" component={Home} />
-      <Route path="/categorias" component={Categories} />
-      <Route path="/categorias/:slug" component={CategoryDetailPage} />
+      <Route path="/categorias" component={CatalogPage} />
+      <Route path="/categorias/:slug" component={CatalogPage} />
       <Route path="/video-aulas" component={VideoClasses} />
       <Route path="/mais" component={More} />
       <Route path="/artwork/:id" component={ArtworkDetail} />
-      <Route path="/artes/:slug" component={ArtDetailPage} />
-      <Route path="/arte/:slug" component={ArtDetailPage} />
-      <Route path="/preview/:id" component={ArtDetailPage} />
+      <Route path="/artes/:slug" component={CatalogPage} />
+      <Route path="/arte/:slug" component={CatalogPage} />
+      <Route path="/preview/:id" component={CatalogPage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/auth/login" component={AuthPage} />
       <Route path="/auth/register" component={AuthPage} />

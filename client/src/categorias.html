@@ -1,0 +1,52 @@
+<main id="directory" class="flex-1 min-w-0 max-w-6xl mx-auto flex flex-col gap-gutter-xl pt-gutter-lg">
+
+        <!-- Centered Categories Hero + Search Mechanism (DesignCup pattern in Bereshit Liquid Glass) -->
+        <section aria-label="Explorar categorias" class="flex flex-col items-center text-center gap-gutter-md">
+          <!-- COMPONENT: typography-display -->
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-headline-lg md:text-display-lg-mobile text-dark-on-surface text-balance">
+            <span style="background: linear-gradient(90deg, #FFFFFF 0%, #D8DCE6 50%, #7E8494 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Categorias</span>
+          </h1>
+
+          <!-- COMPONENT: typography-body -->
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="label-sm" class="font-body text-label-sm text-muted-gray max-w-sm text-balance">
+            Encontre as artes organizadas por categoria e solicite a sua navegação e personalização
+          </p>
+
+          <!-- COMPONENT: searchbar-standard (Bereshit Borderless Liquid Glass Pill) -->
+          <form id="category-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="w-full max-w-2xl mt-gutter-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm sm:gap-0 rounded-xl sm:rounded-full bg-dark-surface-container/75 backdrop-blur-xl p-1.5 sm:pl-gutter-lg focus-within:ring-2 focus-within:ring-bellator-blue/50 transition-colors duration-state-change">
+            <div class="flex items-center flex-1 min-w-0">
+              <span class="material-symbols-outlined text-muted-gray mr-gutter-sm shrink-0" aria-hidden="true">search</span>
+              <input id="search-input-01" type="search" aria-label="Busque por categorias, artes ou temas" placeholder="Pesquise por Culto, Santa Ceia, Jovens, Vigília..." class="w-full bg-transparent border-none text-dark-on-surface placeholder-muted-gray font-body text-body-md focus:ring-0 focus:outline-none">
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-gutter-sm pt-gutter-sm sm:pt-0 sm:pl-gutter-md">
+              <label for="format-select" class="sr-only">Formatos</label>
+              <select id="format-select" aria-label="Filtrar por formato" class="bg-transparent border-none text-dark-on-surface-variant font-label text-label-lg focus:ring-0 focus:outline-none cursor-pointer pr-6">
+                <option value="all" class="bg-dark-surface-container text-dark-on-surface">Formatos</option>
+                <option value="cartaz" class="bg-dark-surface-container text-dark-on-surface">Cartaz</option>
+                <option value="stories" class="bg-dark-surface-container text-dark-on-surface">Stories</option>
+                <option value="feed" class="bg-dark-surface-container text-dark-on-surface">Feed</option>
+                <option value="telao" class="bg-dark-surface-container">Telão</option>
+              </select>
+
+              <button type="submit" aria-label="Buscar categorias" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-dark-surface-container-highest text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-variant transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg">Buscar</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section id="results" aria-label="Resultados">
+          <p id="status" role="status" class="text-center text-label-lg text-muted-gray">Carregando categorias…</p>
+          <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-gutter-md gap-y-gutter-xl items-stretch"></div>
+          <template id="category-template"><a data-category-card class="group flex flex-col items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bellator-glow rounded-xl">
+              <div class="w-full aspect-square rounded-xl overflow-hidden bg-dark-surface-container/65 grid grid-cols-2 grid-rows-2 gap-0.5 transition-transform duration-state-change group-hover:-translate-y-1"></div>
+              <div class="flex flex-col items-center gap-0.5 text-center">
+                <h2 class="font-title text-label-lg font-semibold text-dark-on-surface group-hover:text-bellator-glow transition-colors duration-state-change" data-design-text-token="label-lg"></h2>
+                <span class="font-body text-body-md text-muted-gray tabular-nums" data-design-text-token="body-md"></span>
+              </div>
+            </a></template>
+          <button id="clear-search" hidden class="mx-auto block mt-4 rounded-full bg-dark-surface-container-highest px-6 py-2 text-label-lg">Limpar filtros</button>
+        </section>
+      </main>

@@ -1,3 +1,4 @@
+import { prepareCards, createCard } from './cards.js'
 const select = s => document.querySelector(s)
 const all = s => Array.from(document.querySelectorAll(s))
 const input = select('#search-input-01')
@@ -45,7 +46,8 @@ for(const a of all('nav a')) a.onclick=()=>{
 for(const btn of all('.rail-btn')) btn.onclick=()=>{
   const key=btn.dataset.railFilter
   reset()
-  if(key==='all'||key==='categorias') return scroll(key==='all'?'inicio':'categorias')
+  if(key==='categorias') return location.assign('/categorias')
+  if(key==='all') return scroll('inicio')
   if(key==='aplicativos') return location.assign('/ferramentas')
   tool=normalize(btn.title);filter();scroll('novidades')
 }
@@ -68,35 +70,7 @@ grid.addEventListener('click',event=>{
     query:input.value,category,tool,format:format.value,y:window.scrollY
   }},'')
 })
-function prepare(){
-  for (const card of grid.children) {
-    const img=card.querySelector('img')
-    const link=document.createElement('a')
-    link.className='block w-full h-full focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bellator-glow'
-    const slug=normalize(card.dataset.title).replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
-    link.href='/artes/'+card.dataset.id+'-'+slug
-    img.replaceWith(link)
-    link.append(img)
-    card.querySelector('[title="Modelo Pro"]')?.classList.add('pointer-events-none')
-    for(const btn of card.querySelectorAll('button')){
-      const key='bereshit:'+btn.getAttribute('aria-label')+':'+card.dataset.id
-      function render(active){
-        btn.setAttribute('aria-pressed',String(active))
-        btn.firstElementChild.style.fontVariationSettings=active?"'FILL' 1":"'FILL' 0"
-        btn.style.color=active?'#6889ff':''
-      }
-      const restore=()=>{try{render(localStorage.getItem(key)==='1')}catch{render(false)}}
-      restore()
-      btn.addEventListener('restore-state',restore)
-      btn.onclick=()=>{
-        const active=btn.getAttribute('aria-pressed')!=='true'
-        render(active)
-        try{localStorage.setItem(key,active?'1':'0')}catch{}
-      }
-    }
-  }
-  filter()
-}
+function prepare(){prepareCards(grid);filter()}
 // Os dez cartões da referência seguem a ordem do catálogo inicial.
 Array.from(grid.children).forEach((card,index)=>{card.dataset.id=String(index+1)})
 prepare()
@@ -113,15 +87,7 @@ async function loadCatalog(){
   const cards=[]
   for(const p of posts){
     if(!p.id||!p.title||!p.imageUrl)continue
-    const card=template.cloneNode(true)
-    card.dataset.id=String(p.id)
-    card.dataset.title=p.title
-    card.dataset.category=normalize(p.categoryName||p.category?.name||'').replace('santa ceia','ceia')
-    card.dataset.format=normalize(p.formato||'feed').replace('cartaz','feed')+' '+normalize(String(p.format||''))
-    const img=card.querySelector('img')
-    img.loading='lazy';img.src=p.imageUrl;img.alt=p.title
-    if(!p.isPro&&p.licenseType!=='premium')card.querySelector('[title="Modelo Pro"]')?.remove()
-    cards.push(card)
+    cards.push(createCard(template,p))
   }
   if(cards.length){
     for(const button of all('.category-card')){
