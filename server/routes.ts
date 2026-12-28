@@ -73,6 +73,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated() || !req.user?.isAdmin) return res.sendStatus(403);
     next();
   });
+  // Capas públicas do catálogo. Os arquivos premium ficam separados.
+  app.post('/api/admin/catalogo/png', upload.single('file'), async (req, res) => {
+    const png = req.file?.buffer;
+    if (!png || png.length > 4 * 1024 * 1024 || png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a')
+      return res.status(400).json({message:'Envie um PNG de até 4 MB'});
+    try {
+      const bucket = 'images';
+      const {data: buckets, error} = await supabase.storage.listBuckets();
+      if (error) throw error;
+      if (!buckets.some(b => b.name === bucket)) {
+        const result = await supabase.storage.createBucket(bucket, {public:true, fileSizeLimit:10485760, allowedMimeTypes:['image/png','image/jpeg','image/webp']});
+        if (result.error) throw result.error;
+      }
+      const key = 'catalogo/' + crypto.createHash('sha256').update(png).digest('hex') + '.png';
+      const images = supabase.storage.from(bucket);
+      const result = await images.upload(key, png, {contentType:'image/png',cacheControl:'31536000',upsert:true});
+      if (result.error) throw result.error;
+      return res.json({url:images.getPublicUrl(key).data.publicUrl});
+    } catch (error) {
+      console.error('Falha no armazenamento da capa', (error as Error).message);
+      return res.status(502).json({message:'Falha ao gravar PNG no Storage'});
+    }
+  });
   // Durante a implantação inicial, liberar apenas consultas públicas revisadas.
   const publicReads = new Set(['/api/posts/visible','/api/categories','/api/categories/with-posts','/api/categories/with-stats','/api/plans','/api/site-config/featured-categories','/api/logo','/api/platform-logo','/api/file-formats','/api/tools']);
   app.use((req,res,next) => {

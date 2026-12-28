@@ -63,7 +63,10 @@ function prepare(){
     img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
     card.onclick=e=>{
       if(e.target.closest('button'))return
-      if(card.dataset.id)return location.assign('/preview/'+card.dataset.id)
+      preview.querySelector('button').textContent='Fechar ×'
+      let caption=preview.querySelector('p')
+      if(!caption){caption=document.createElement('p');preview.append(caption)}
+      caption.textContent=card.dataset.title
       const full=preview.querySelector('img')
       full.src=img.src;full.alt=img.alt;preview.showModal()
     }
@@ -93,7 +96,7 @@ async function loadCatalog(){
   const posts=Array.isArray(data)?data:data.posts
   if(!Array.isArray(posts))return
   const cards=[]
-  for(const p of posts.slice(0,10)){
+  for(const p of posts){
     if(!p.id||!p.title||!p.imageUrl)continue
     const card=template.cloneNode(true)
     card.dataset.id=String(p.id)
@@ -101,10 +104,20 @@ async function loadCatalog(){
     card.dataset.category=normalize(p.categoryName||p.category?.name||'').replace('santa ceia','ceia')
     card.dataset.format=normalize(p.formato||'feed').replace('cartaz','feed')+' '+normalize(String(p.format||''))
     const img=card.querySelector('img')
-    img.src=p.imageUrl;img.alt=p.title
+    img.loading='lazy';img.src=p.imageUrl;img.alt=p.title
     if(!p.isPro&&p.licenseType!=='premium')card.querySelector('[title="Modelo Pro"]')?.remove()
     cards.push(card)
   }
-  if(cards.length){grid.replaceChildren(...cards);prepare()}
+  if(cards.length){
+    for(const button of all('.category-card')){
+      const group=cards.filter(card=>card.dataset.category===button.dataset.categoryFilter)
+      const count=button.querySelector('.tabular-nums')
+      if(count) count.textContent=group.length+(group.length===1?' arte':' artes')
+      button.querySelectorAll('img').forEach((img,i)=>{
+        if(group.length) img.src=group[i%group.length].querySelector('img').src
+      })
+    }
+    grid.replaceChildren(...cards);prepare()
+  }
 }
 loadCatalog().catch(()=>console.warn('Catálogo indisponível. Exibindo modelos de referência.'))

@@ -150,7 +150,7 @@ export class DatabaseStorage implements IStorage {
       const result = await pool.query(`
         SELECT id, username, email, password, is_admin, created_at, telefone, whatsapp, profile_image, tipo, plano_id, data_vencimento, active, bio
         FROM users 
-        WHERE id = $1 OR (username = 'admin' AND $1 = 2)
+        WHERE id = $1
         LIMIT 1
       `, [id]);
 
@@ -162,7 +162,6 @@ export class DatabaseStorage implements IStorage {
       const data = result.rows[0];
 
       // Log para depuração
-      console.log("DATABASE getUser - Dados brutos do usuário:", JSON.stringify(data));
 
       console.log("DATABASE getUser - is_admin raw value:", data.is_admin, "tipo:", typeof data.is_admin);
 
@@ -214,7 +213,6 @@ export class DatabaseStorage implements IStorage {
       const data = result.rows[0];
 
       // Log para depuração
-      console.log("DATABASE getUserByEmail - Dados brutos do usuário:", JSON.stringify(data));
 
       console.log("DATABASE getUserByEmail - is_admin raw value:", data.is_admin, "tipo:", typeof data.is_admin);
 
@@ -2637,6 +2635,7 @@ export class DatabaseStorage implements IStorage {
       const query = `
         SELECT 
           id, title, description, image_url, unique_code, category_id, status,
+          (SELECT c.name FROM categories c WHERE c.id = posts.category_id) AS category_name,
           created_at, published_at, formato, group_id, titulo_base,
           is_pro, license_type, canva_url, formato_data, tags, formats,
           format_data, is_visible, user_id, views, downloads
@@ -2662,6 +2661,7 @@ export class DatabaseStorage implements IStorage {
           imageUrl: item.image_url,
           uniqueCode: item.unique_code,
           categoryId: item.category_id,
+          categoryName: item.category_name,
           userId: item.user_id,
           status: item.status,
           createdAt: new Date(item.created_at),

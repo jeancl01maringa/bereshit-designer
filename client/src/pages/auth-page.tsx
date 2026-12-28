@@ -85,7 +85,7 @@ export default function AuthPage() {
 
   // Redirecionar se o usuário já estiver autenticado
   if (user && !isLoading) {
-    return <Redirect to="/" />;
+    return <Redirect to={user.isAdmin ? "/admin" : "/"} />;
   }
 
   return (
