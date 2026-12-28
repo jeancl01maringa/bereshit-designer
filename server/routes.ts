@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertArtworkSchema, insertCategorySchema, insertPostSchema, insertPlanSchema, insertTagSchema, type InsertPost, type InsertPlan, type InsertTag } from "@shared/schema";
 import { setupAuth, hashPassword } from "./auth";
+import { storeCatalogImage } from './catalog-images';
+import { catalogFeed } from './catalog-feed';
 import { account } from "./account";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
@@ -69,6 +71,7 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   // As integrações de pagamento dependem da validação de assinatura de cada provedor.
   app.use('/webhook', (_req,res) => res.status(503).json({message:'Integração em configuração'}));
+  app.get('/api/catalog', catalogFeed);
   setupAuth(app);
   app.use('/api/account', account);
   // Only the public support contact is needed by the catalog.
@@ -121,21 +124,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!png || png.length > 4 * 1024 * 1024 || png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a')
       return res.status(400).json({message:'Envie um PNG de até 4 MB'});
     try {
-      const bucket = 'images';
-      const {data: buckets, error} = await supabase.storage.listBuckets();
-      if (error) throw error;
-      if (!buckets.some(b => b.name === bucket)) {
-        const result = await supabase.storage.createBucket(bucket, {public:true, fileSizeLimit:10485760, allowedMimeTypes:['image/png','image/jpeg','image/webp']});
-        if (result.error) throw result.error;
-      }
-      const key = 'catalogo/' + crypto.createHash('sha256').update(png).digest('hex') + '.png';
-      const images = supabase.storage.from(bucket);
-      const result = await images.upload(key, png, {contentType:'image/png',cacheControl:'31536000',upsert:true});
-      if (result.error) throw result.error;
-      return res.json({url:images.getPublicUrl(key).data.publicUrl});
+      return res.json(await storeCatalogImage(png));
     } catch (error) {
       console.error('Falha no armazenamento da capa', (error as Error).message);
-      return res.status(502).json({message:'Falha ao gravar PNG no Storage'});
+      return res.status(502).json({message:'Falha ao salvar a capa no Storage'});
     }
   });
   // Durante a implantação inicial, liberar apenas consultas públicas revisadas.
@@ -5271,6 +5263,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`Upload iniciado: ${req.file.originalname} (${req.file.mimetype}) - ${(req.file.size / 1024).toFixed(1)}KB`);
 
+      if (bucket === 'images' && ['image/png','image/jpeg','image/webp'].includes(req.file.mimetype)) {
+        return res.json(await storeCatalogImage(req.file.buffer));
+      }
       // Upload usando o cliente administrativo do Supabase (bypassa RLS)
       const { uploadFileToSupabase } = await import('./supabase-upload');
 
