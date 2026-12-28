@@ -35,6 +35,7 @@ async function compressAndConvertToWebP(file: File): Promise<File> {
     // Compress and convert to WebP
     const compressedFile = await imageCompression(file, options);
     
+    if (compressedFile.type !== 'image/webp') throw new Error('Conversão WebP indisponível');
     // Ensure the file has the correct WebP extension and name
     const webpFileName = file.name.replace(/\.[^/.]+$/, '.webp');
     const webpFile = new File([compressedFile], webpFileName, {
@@ -162,6 +163,10 @@ export async function uploadFileToSupabase(
       console.warn('Upload via API failed, trying direct:', apiError);
     }
 
+    // Se o navegador não converteu, nunca publique o PNG como se fosse WebP.
+    if (['image/png', 'image/jpeg'].includes(processedFile.type)) {
+      return { url: null, error: 'Não foi possível converter a imagem. Tente enviá-la novamente.' };
+    }
     // Fallback to direct upload
     const { data, error } = await supabase.storage
       .from(bucket)

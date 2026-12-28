@@ -1,3 +1,4 @@
+import { showCover } from './catalog-images.js'
 import {bind,api,user,isPro} from './biblioteca.js'
 import { mountCatalogPage } from './catalog-shell.js'
 import detail from './arte.html?raw'
@@ -45,7 +46,7 @@ function variants(p, posts) {
       button.querySelector('.font-mono').textContent = size
       if(!i) set('#detail-dimensions','Resolução original de '+size)
     }
-    img.src = item.imageUrl
+    showCover(img,item.imageUrl)
     const indicator = dot.cloneNode(true)
     indicator.setAttribute('aria-label',format(item))
     indicator.dataset.slide = String(i)
@@ -73,7 +74,8 @@ function variants(p, posts) {
 function render(p,posts) {
   const img=q('#artwork-preview-img')
   img.alt=p.title
-  img.src=p.imageUrl
+  img.fetchPriority='high'
+  showCover(img,p.imageUrl)
   document.title=p.title+' — Bereshit Designer'
   set('#arte h1',p.title)
   set('#preview-format-badge span',format(p))

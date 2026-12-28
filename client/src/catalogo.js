@@ -1,3 +1,4 @@
+import { showCover } from './catalog-images.js'
 import { mountSearch } from './busca.js'
 import { prepareCards, createCard } from './cards.js'
 const select = s => document.querySelector(s)
@@ -13,9 +14,9 @@ const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 let category = '', tool = ''
 function filter() {
   let total = 0
+  const query = normalize(input.value)
   for (const card of grid.children) {
     const data = card.dataset
-    const query = normalize(input.value)
     const words = normalize([data.title,data.category,data.format,data.files,data.tags].join(' '))
     const matchTool = !tool || words.includes(tool) ||
       (tool==='imagens com ia' && /\b(ia|inteligencia artificial)\b/.test(words))
@@ -76,15 +77,18 @@ function prepare(){prepareCards(grid);filter()}
 grid.replaceChildren()
 async function loadCatalog(){
   if(location.protocol==='file:') return
-  const response=await fetch('/api/posts/visible')
-  if(!response.ok)return
+  const response=await fetch('/api/catalog')
+  if(!response.ok)throw Error()
   const data=await response.json()
   const posts=Array.isArray(data)?data:data.posts
-  if(!Array.isArray(posts))return
+  if(!Array.isArray(posts))throw Error()
   const cards=[]
+  const originals = new Map()
   for(const p of posts){
     if(!p.id||!p.title||!p.imageUrl)continue
-    cards.push(createCard(template,p))
+    const card = createCard(template,p)
+    originals.set(card,p.imageUrl)
+    cards.push(card)
   }
   if(cards.length){
     for(const button of all('.category-card')){
@@ -92,13 +96,23 @@ async function loadCatalog(){
       const count=button.querySelector('.tabular-nums')
       if(count) count.textContent=group.length+(group.length===1?' arte':' artes')
       button.querySelectorAll('img').forEach((img,i)=>{
-        if(group.length) img.src=group[i%group.length].querySelector('img').src
+        if(group.length) showCover(img,originals.get(group[i%group.length]),160)
       })
+    }
+    for(const card of cards.slice(0,2)){
+      const image=card.querySelector('img')
+      image.fetchPriority='high'
+      image.loading='eager'
     }
     grid.replaceChildren(...cards);prepare()
   }else{grid.replaceChildren();filter()}
 }
-loadCatalog().catch(()=>console.warn('Catálogo indisponível.')).finally(()=>{
+loadCatalog().catch(()=>{
+  const retry=document.createElement('button')
+  retry.textContent='Não foi possível carregar as artes. Tentar novamente'
+  retry.onclick=()=>location.reload()
+  grid.after(retry)
+}).finally(()=>{
   if(!previous && (input.value||tool||format.value!=='all'))scroll('novidades')
   if(previous) requestAnimationFrame(()=>window.scrollTo({top:previous.y,behavior:'instant'}))
 })

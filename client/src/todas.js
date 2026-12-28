@@ -61,7 +61,7 @@ form.onsubmit=e=>{e.preventDefault();reset()}
 search.oninput=category.onchange=access.onchange=order.onchange=reset
 pager.firstElementChild.onclick=()=>{page--;render();window.scrollTo(0,0)}
 pager.lastElementChild.onclick=()=>{page++;render();window.scrollTo(0,0)}
-fetch('/api/posts/visible').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+fetch('/api/catalog').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
   posts=data
   const categories=new Map(posts.filter(p=>p.categoryId&&p.categoryName).map(p=>[p.categoryId,p.categoryName]))
   for(const [id,name] of categories)category.add(new Option(name,id))

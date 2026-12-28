@@ -1,3 +1,4 @@
+import { showCover } from './catalog-images.js'
 import { mountSearch, fileTypes } from './busca.js'
 import { mountAccount } from './conta.js'
 import layout from './inicio.html?raw'
@@ -58,7 +59,7 @@ function categoryCard(category, posts) {
     img.alt = ''
     img.loading = 'lazy'
     img.onerror = () => img.remove()
-    img.src = post.imageUrl
+    showCover(img,post.imageUrl,160)
     mosaic.append(img)
     if (images.size===4) break
   }
@@ -124,7 +125,7 @@ async function load(path) {
   return response.json()
 }
 async function start() {
-  const [categories,posts] = await Promise.all([load('/api/categories'),load('/api/posts/visible')])
+  const [categories,posts] = await Promise.all([load('/api/categories'),load('/api/catalog')])
   const selected = categories.find(c=>c.slug===slug || String(c.id)===slug)
   if (slug) {
     title.textContent = selected?.name || 'Categoria indisponível'

@@ -1,3 +1,4 @@
+import { showCover } from './catalog-images.js'
 import {bind} from './biblioteca.js'
 import { fileTypes } from './busca.js'
 const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
@@ -26,7 +27,9 @@ export function createCard(template,p){
     card.dataset.category=normalize(p.categoryName||p.category?.name||'').replace('santa ceia','ceia')
     card.dataset.format=normalize(p.formato||'feed').replace('cartaz','cartaz feed')+' '+normalize(String(p.format||''))
     const img=card.querySelector('img')
-    img.loading='lazy';img.src=p.imageUrl;img.alt=p.title
+    img.loading='lazy'
+    img.alt=p.title
+    showCover(img,p.imageUrl,480)
     if(!p.isPro&&p.licenseType!=='premium')card.querySelector('[title="Modelo Pro"]')?.remove()
     return card
 }
