@@ -15,7 +15,7 @@ import {
   LayoutTemplate,
   FileType,
   Database,
-  Globe,
+  Webhook,
   ExternalLink,
   Hash,
   Tag,
@@ -192,9 +192,9 @@ export function Sidebar({ isOpen, onToggle, currentPath, userData }: SidebarProp
         },
         {
           id: "integracoes",
-          label: "Integrações (API)",
+          label: "Webhooks",
           path: "/admin/configuracoes/integracoes",
-          icon: <Globe className="h-4 w-4" />,
+          icon: <Webhook className="h-4 w-4" />,
         }
       ],
     },

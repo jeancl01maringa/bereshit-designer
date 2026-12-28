@@ -85,6 +85,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated() || !req.user?.isAdmin) return res.sendStatus(403);
     next();
   });
+  app.get('/api/admin/webhooks', async (_req,res) => {
+    res.set('Cache-Control','private, no-store');
+    try {
+      const {rows} = await pool.query('select provider, mime, content from public.webhook_provider_icons');
+      const icons = Object.fromEntries(rows.map(row=>[row.provider,
+        'data:'+row.mime+';base64,'+row.content.toString('base64')]));
+      // Never give an administrator a temporary preview hostname for payments.
+      const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'bereshit-designer.vercel.app';
+      const providers = ['hotmart','cakto','kiwify','greenn'].map(id=>({
+        id, icon:icons[id] || null, url:'https://'+host+'/webhook/'+id,
+        enabled:false
+      }));
+      res.json(providers);
+    } catch {
+      res.status(503).json({message:'Não foi possível consultar as plataformas.'});
+    }
+  });
   // Capas públicas do catálogo. Os arquivos premium ficam separados.
   app.post('/api/admin/catalogo/png', upload.single('file'), async (req, res) => {
     const png = req.file?.buffer;
