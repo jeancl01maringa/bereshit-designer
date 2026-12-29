@@ -14,7 +14,7 @@ type Material = {id:number; name:string; size:number};
 type Lesson = {id:number; title:string; description:string; active:boolean; content:string; duration:number|null; materials:Material[]};
 type Group = {id:number; title:string; section:string; lessons:Lesson[]};
 type Course = {id:number; title:string; version:number; active:boolean; modules:Group[]; savedId?:number};
-const sections = {principal:"Principal", adicional:"Adicional", trilhas:"Trilhas"};
+const sections = {principal:"Principal", trilhas:"Trilhas"};
 const blank:Lesson = {id:0,title:"",description:"",active:false,content:"",duration:null,materials:[]};
 const num = (n:number) => String(n).padStart(2,"0");
 const size = (bytes:number) => bytes>=1048576 ? (bytes/1048576).toFixed(1)+" MB" : Math.ceil(bytes/1024)+" KB";
@@ -47,6 +47,7 @@ function Editor({endpoint}:{endpoint:string}) {
   const [playing,setPlaying] = useState("");
   const [dirty,setDirty] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const newRow = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const groups = course?.modules.filter(m=>m.section===section) || [];
   const group = groups.find(m=>m.id===groupId);
@@ -60,6 +61,9 @@ function Editor({endpoint}:{endpoint:string}) {
     if(video && preview.current) loadYoutubePoster(preview.current,video);
   },[video,playing,comments]);
   const position = group?.lessons.findIndex(l=>l.id===lesson?.id) ?? -1;
+  const lessonLabel = group && lesson
+    ? num(position<0?group.lessons.length+1:position+1)+". "+(lesson.title.trim() || "Nova aula")
+    : "";
   const fail = (message:string) => toast({variant:"destructive",title:"Confira o conteúdo",description:message});
   const discard = () => !dirty || confirm("Descartar as alterações ainda não salvas nesta aula?");
 
@@ -72,6 +76,17 @@ function Editor({endpoint}:{endpoint:string}) {
     setDirty(false);
     if(m) setOpen(ids=>ids.includes(m.id)?ids:[...ids,m.id]);
     if(scroll && window.innerWidth<1100) requestAnimationFrame(()=>panel.current?.scrollIntoView({behavior:"smooth"}));
+  }
+  function startLesson(m:Group) {
+    // A second click on the same module keeps the fields and attachment intact.
+    if(groupId===m.id && lesson?.id===0) {
+      setOpen(ids=>ids.includes(m.id)?ids:[...ids,m.id]);
+    } else {
+      if(!discard()) return;
+      select(m,blank);
+    }
+    setSearch("");
+    requestAnimationFrame(()=>newRow.current?.scrollIntoView({block:"nearest"}));
   }
   function switchSection(data:Course,key:string) {
     setSection(key);
@@ -185,11 +200,15 @@ function Editor({endpoint}:{endpoint:string}) {
       <DropdownMenu><DropdownMenuTrigger className="ce-pill ce-blue">Criar <ChevronDown/></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={()=>{if(discard())setModal(null)}}>Novo módulo</DropdownMenuItem>
-          <DropdownMenuItem disabled={!groups.length} onSelect={()=>{if(discard())select(group||groups[0],blank,true)}}>Nova aula</DropdownMenuItem>
+          <DropdownMenuItem disabled={!groups.length} onSelect={()=>startLesson(group||groups[0])}>Nova aula</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu></>}
     </div>
     {comments ? <CourseComments courseId={course.id} onBusy={setModerating}/> : <>
+    {!groups.length ? <div className="ce-empty">
+      <h2>Nenhum módulo nesta seção</h2>
+      <p>Use <strong>Criar → Novo módulo</strong> para começar.</p>
+    </div> : <>
     <div className="ce-options">
       <label><input type="checkbox" checked={selected} disabled={!visible.length} onChange={()=>setChecked(selected?[]:visible.map(m=>m.id))}/>Selecionar todos</label>
       {checked.length>0 && <DropdownMenu><DropdownMenuTrigger>Mover ({checked.length}) <ChevronDown/></DropdownMenuTrigger>
@@ -206,6 +225,7 @@ function Editor({endpoint}:{endpoint:string}) {
           <div ref={drop.innerRef} {...drop.droppableProps}>
           {visible.map((m,i)=>{
             const expanded = open.includes(m.id)||!!query;
+            const creating = groupId===m.id && lesson?.id===0;
             const total = m.lessons.reduce((s,l)=>s+(l.duration||0),0);
             const lessons = m.title.toLowerCase().includes(query)?m.lessons:m.lessons.filter(l=>l.title.toLowerCase().includes(query));
             return <Draggable key={m.id} draggableId={"m"+m.id} index={i} isDragDisabled={!!query||busy}>{drag=>
@@ -218,7 +238,7 @@ function Editor({endpoint}:{endpoint:string}) {
                     setOpen(expanded?open.filter(x=>x!==m.id):[...open,m.id]);
                   }}><span><strong>{m.title}</strong><small>{m.lessons.length} {m.lessons.length===1?"aula":"aulas"}{total>0 && m.lessons.every(l=>l.duration)?" • "+Math.ceil(total/60)+" min":""}</small></span><ChevronDown/></button>
                   <button title="Editar módulo" onClick={()=>setModal(m)}><Pencil/></button>
-                  <button title="Adicionar aula" onClick={()=>{if(discard())select(m,blank,true)}}><Plus/></button>
+                  <button title="Adicionar aula" aria-label={"Adicionar aula em "+m.title} onClick={()=>startLesson(m)}><Plus/></button>
                 </div>
                 {expanded && <Droppable droppableId={String(m.id)} type="LESSON">{area=>
                   <div className="ce-rows" ref={area.innerRef} {...area.droppableProps}>
@@ -228,20 +248,26 @@ function Editor({endpoint}:{endpoint:string}) {
                       <button onClick={()=>{if(discard())select(m,l,true)}}><CirclePlay/><span>{num(m.lessons.indexOf(l)+1)}. {l.title}</span><code>{!l.active?"Rascunho":l.duration?duration(l.duration):""}</code></button>
                     </div>}</Draggable>)}
                   {area.placeholder}
-                  {!lessons.length && <button className="ce-empty" onClick={()=>{if(discard())select(m,blank,true)}}><Plus/>Adicionar aula</button>}
+                  {creating ? (
+                    <div ref={newRow} className="ce-lesson ce-new-lesson" aria-current="true">
+                      <button onClick={()=>panel.current?.scrollIntoView({block:"start"})}>
+                        <CirclePlay/><span>{lessonLabel}</span><code>Não salva</code>
+                      </button>
+                    </div>
+                  ) : !lessons.length && <p className="ce-no-lessons">Nenhuma aula neste módulo.</p>}
                   </div>}</Droppable>}
               </article>}</Draggable>
           })}
           {drop.placeholder}
-          {!visible.length && (query?<p>Nenhum resultado encontrado.</p>:<button className="ce-empty" onClick={()=>setModal(null)}><Plus/>Criar módulo</button>)}
+          {!visible.length && <p>Nenhum resultado encontrado.</p>}
           </div>}
         </Droppable>
       </DragDropContext>
       <div ref={panel} className="ce-panel">
       {lesson && group ? <>
         <div className="ce-top"><div><b>Módulo {num(groups.indexOf(group)+1)} • {group.title}</b>
-          <h2>{num(position<0?group.lessons.length+1:position+1)}. {lesson.title || "Nova aula"}</h2></div>
-          <span className="ce-chip ce-push">● {dirty?"Não salvo":lesson.active?"Publicado":"Rascunho"}</span>
+          <h2>{lessonLabel}</h2></div>
+          <span className="ce-chip ce-push">● {!lesson.id || dirty?"Não salva":lesson.active?"Publicada":"Rascunho"}</span>
         </div>
         <div className="ce-player">
           {video && playing===video?
@@ -276,12 +302,12 @@ function Editor({endpoint}:{endpoint:string}) {
           <button className="ce-pill ce-blue" onClick={()=>save(true)}><Check/>{busy?"Salvando…":lesson.active?"Salvar alterações":"Publicar aula"}</button>
         </footer>
       </>:<>
-        <h2>{group?.title || (section==="adicional"?"Bônus do curso":"Conteúdo do curso")}</h2>
-        <p className="my-4">{group?"Adicione uma aula para vincular um vídeo e materiais de apoio.":"Crie o primeiro módulo desta vitrine para organizar suas aulas."}</p>
-        <button className="ce-pill ce-blue" onClick={()=>group?select(group,blank):setModal(null)}><Plus/>{group?"Nova aula":"Novo módulo"}</button>
+        <h2>{group?.title || "Conteúdo do curso"}</h2>
+        <p className="mt-3">Selecione uma aula ou use o <strong>+</strong> do módulo para adicionar uma nova.</p>
       </>}
       </div>
     </div>
+    </>}
     </>}
     </fieldset>
     <Dialog open={modal!==undefined} onOpenChange={value=>{if(!value&&!busy)setModal(undefined)}}>
@@ -293,7 +319,14 @@ function Editor({endpoint}:{endpoint:string}) {
           if(!title) return fail("Digite o nome do módulo.");
           const data=await commit({kind:"module",title,id:modal?.id,section},"Módulo salvo");
           if(data){
-            if(!modal){setSearch("");select(data.modules.find(m=>m.id===data.savedId),blank,true)}
+            if(!modal){
+              const created = data.modules.find(m=>m.id===data.savedId);
+              if(created){
+                setSearch("");
+                select(created,blank);
+                requestAnimationFrame(()=>newRow.current?.scrollIntoView({block:"nearest"}));
+              }
+            }
             setModal(undefined);
           }
         }}>

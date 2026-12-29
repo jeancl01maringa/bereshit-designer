@@ -62,7 +62,15 @@
 .ce-lesson button span{flex:1}
 .ce-lesson[aria-current=true] button span{color:hsl(var(--foreground))}
 .ce-lesson[aria-current=true] code{color:inherit}
-.ce-empty{padding:14px;width:100%;color:var(--blue);border-style:dashed}
+.ce-empty{padding:36px 18px;text-align:center}
+.ce-empty h2{font-size:16px;font-weight:600;margin-bottom:6px}
+.ce-empty p,.ce-no-lessons{color:var(--sub)}
+.ce-no-lessons{padding:10px 14px}
+.ce-new-lesson{margin-top:2px;scroll-margin-block:26px}
+.ce-new-lesson button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce-new-lesson button svg{flex:none}
+.ce-new-lesson code{flex:none}
+.ce-rows .ce-new-lesson{padding-inline-start:37px}
 .ce-panel{padding:24px;scroll-margin-top:18px}
 .ce-panel h2{font-size:18px;font-weight:600}
 .ce-top{padding-bottom:15px;border-bottom:var(--line);margin-bottom:24px}
