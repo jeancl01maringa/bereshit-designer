@@ -273,16 +273,16 @@ function Editor({endpoint}:{endpoint:string}) {
                   {lessons.map((l,j)=><Draggable key={l.id} draggableId={"l"+l.id} index={j} isDragDisabled={!!query||busy}>{row=>
                     <div className="ce-lesson" aria-current={lesson?.id===l.id} ref={row.innerRef} {...row.draggableProps}>
                       <span {...row.dragHandleProps} aria-label={"Arrastar "+l.title}><GripVertical/></span>
-                      {deleteButton(m,l)}
                       <button onClick={()=>{if(discard())select(m,l,true)}}><CirclePlay/><span>{num(m.lessons.indexOf(l)+1)}. {l.title}</span><code>{!l.active?"Rascunho":l.duration?duration(l.duration):""}</code></button>
+                      {deleteButton(m,l)}
                     </div>}</Draggable>)}
                   {area.placeholder}
                   {creating ? (
                     <div ref={newRow} className="ce-lesson ce-new-lesson" aria-current="true">
-                      {deleteButton(m,lesson)}
                       <button onClick={()=>panel.current?.scrollIntoView({block:"start"})}>
                         <CirclePlay/><span>{lessonLabel}</span><code>Não salva</code>
                       </button>
+                      {deleteButton(m,lesson)}
                     </div>
                   ) : !lessons.length && <p className="ce-no-lessons">Nenhuma aula neste módulo.</p>}
                   </div>}</Droppable>}
