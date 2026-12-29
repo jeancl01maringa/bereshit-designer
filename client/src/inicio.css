@@ -217,3 +217,8 @@ header.mobile-search-visible #header-search-form{display:flex;position:absolute;
   }
   #mobile-options a:active{background:#292c37}
 }
+
+@media (min-width:768px) and (max-width:920px) {
+  header > nav.max-w-7xl, .bd-flow-nav { padding-inline:10px; gap:12px; }
+  header > nav.max-w-7xl a, .bd-flow-nav a { font-size:13px; }
+}

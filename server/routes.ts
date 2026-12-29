@@ -135,6 +135,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use((req,res,next) => {
     if (!req.path.startsWith('/api/')) return next();
     if (req.isAuthenticated() && req.user?.isAdmin) return next();
+    if (req.method === 'GET' && /^\/api\/courses(?:\/\d+)?$/.test(req.path)) {
+      return req.isAuthenticated() ? next() : res.sendStatus(401);
+    }
     if (req.method === 'GET' && publicReads.has(req.path)) return next();
     return res.status(403).json({message:'Recurso em configuração'});
   });
@@ -7103,16 +7106,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User course access
+  function hasCourseSubscription(user: Express.User) {
+    return user.isAdmin || (user.tipo === 'premium' && user.active &&
+      (!user.data_vencimento || new Date(user.data_vencimento).getTime() > Date.now()));
+  }
+
   app.get('/api/courses', async (req, res) => {
+    res.set('Cache-Control','private, no-store');
     try {
       if (!req.isAuthenticated()) {
         return res.status(401).json({ message: 'Não autenticado' });
       }
 
       const userId = req.user.id;
-      const isPremium = req.user.tipo === 'premium' && req.user.active === true;
-
-      console.log(`[USER COURSES] User ${userId}: tipo=${req.user.tipo}, active=${req.user.active}, isPremium=${isPremium}`);
+      const isPremium = hasCourseSubscription(req.user);
 
       const query = `
         SELECT 
@@ -7136,8 +7143,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             END, 0
           ) as progress
         FROM courses c
-        LEFT JOIN course_modules m ON c.id = m.course_id
-        LEFT JOIN course_lessons l ON m.id = l.module_id
+        LEFT JOIN course_modules m ON c.id = m.course_id AND m.is_active
+        LEFT JOIN course_lessons l ON m.id = l.module_id AND l.is_active
         LEFT JOIN course_enrollments ce ON c.id = ce.course_id AND ce.user_id = $1 AND ce.is_active = true
         LEFT JOIN course_progress cp ON l.id = cp.lesson_id AND cp.user_id = $1 AND cp.is_completed = true
         WHERE c.is_active = true
@@ -7157,6 +7164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/courses/:id', async (req, res) => {
+    res.set('Cache-Control','private, no-store');
     try {
       if (!req.isAuthenticated()) {
         return res.status(401).json({ message: 'Não autenticado' });
@@ -7164,9 +7172,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const courseId = parseInt(req.params.id);
       const userId = req.user.id;
-      const isPremium = req.user.tipo === 'premium' && req.user.active === true;
-
-      console.log(`[COURSE ACCESS] User ${userId}: tipo=${req.user.tipo}, active=${req.user.active}, isPremium=${isPremium}`);
+      const isPremium = hasCourseSubscription(req.user);
 
       // Buscar curso com módulos e aulas
       const courseQuery = `

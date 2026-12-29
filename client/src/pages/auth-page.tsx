@@ -85,6 +85,8 @@ export default function AuthPage() {
 
   // Redirecionar se o usuário já estiver autenticado
   if (user && !isLoading) {
+    const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+    if (returnTo && /^\/cursos(?:\/\d+)?\/?$/.test(returnTo)) return <Redirect to={returnTo} />;
     return <Redirect to={user.isAdmin ? "/admin" : "/"} />;
   }
 
