@@ -6,7 +6,7 @@ aside a[href="/cursos"][aria-current] {background:#fff;color:#050507}
 #courses p,.course-back {font-size:14px;color:#b4b7c2;line-height:1.55;white-space:pre-line}
 .course-back {display:inline-block;margin-bottom:24px}
 .course-status {text-align:center}
-#courses input {display:block;width:min(100%,420px);margin:0 auto 24px;background:#121318;border-radius:24px;padding:12px 20px;font-size:14px}
+#courses > input[type=search] {display:block;width:min(100%,420px);margin:0 auto 24px;background:#121318;border-radius:24px;padding:12px 20px;font-size:14px}
 .course-list,.course-detail {display:grid;gap:22px;align-items:start}
 .course-list {grid-template-columns:repeat(auto-fit,minmax(0,224px));max-width:944px;margin:auto;gap:16px;justify-content:center}
 #courses:has(.course-list) h1 {margin-bottom:40px}
@@ -33,14 +33,5 @@ a.course-card:hover {background:#17191f}
 .course-detail {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .course-detail .course-cover {aspect-ratio:auto}
 .course-detail .course-cover img {height:auto}
-.course-lessons details {border-top:1px solid #25272e;padding-block:10px}
-.course-lessons summary {cursor:pointer;font-weight:600;padding:6px 0}
-.course-classroom {grid-template-columns:minmax(250px,1fr) minmax(0,2.2fr)}
-.course-viewer {scroll-margin-top:120px}
-.course-viewer iframe {aspect-ratio:16/9;width:100%;border:none;border-radius:14px}
-.course-choice,.course-download {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:44px;font-size:14px;border-radius:18px;padding:10px 14px;color:#c4c9da}
-.course-choice[aria-current=true],.course-choice:hover,.course-download:hover {background:#101d40;color:#fff}
-.course-download {background:#17191f}
-.course-download small {flex:none}
-@media(max-width:800px){.course-detail {grid-template-columns:1fr}.course-info,.course-lessons{padding:16px}.course-viewer{grid-row:1}}
+@media(max-width:800px){.course-detail {grid-template-columns:1fr}.course-info,.course-lessons{padding:16px}}
 @media(max-width:540px){.course-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.course-list .course-card:only-child{width:min(224px,80%);grid-column:1/-1;justify-self:center}.course-list .course-card{border-radius:14px}.course-list .with-cover:hover:not(:focus-visible) .course-info{opacity:0}}

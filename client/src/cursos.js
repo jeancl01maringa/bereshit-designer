@@ -1,4 +1,4 @@
-import { youtubeId, duration } from '../../shared/course-video'
+import { renderClassroom } from './lesson-room.js'
 import { mountCatalogPage } from './catalog-shell.js'
 import { showCover } from './catalog-images.js'
 import './cursos.css'
@@ -84,78 +84,11 @@ function renderList(courses) {
   }
 }
 
-function renderClassroom(course) {
-  list.className = 'course-detail course-classroom'
-  const panel = add(list,'div','','course-lessons')
-  const viewer = add(list,'article','','course-lessons course-viewer')
-  viewer.setAttribute('aria-live','polite')
-  const rows = []
-  const sections = {principal:'Conteúdo do curso',adicional:'Bônus',trilhas:'Trilhas'}
-  for(const [key,title] of Object.entries(sections)) {
-    const groups = course.modules.filter(m=>(m.section || 'principal')===key && m.lessons.length)
-    if(!groups.length) continue
-    add(panel,'h2',title)
-    for(const m of groups) {
-      const group = add(panel,'details')
-      add(group,'summary',m.title)
-      for(const lesson of m.lessons) {
-        const button = add(group,'button','','course-choice')
-        add(button,'span',(lesson.isCompleted?'✓ ':'')+lesson.title)
-        if(lesson.duration) add(button,'small',duration(lesson.duration))
-        const row = {group,button,m,lesson}
-        rows.push(row)
-        button.onclick = ()=>choose(row,true)
-      }
-    }
-  }
-  function choose(row,clicked=false) {
-    const {m,group,button,lesson} = row
-    group.open = true
-    for(const r of rows) r.button.setAttribute('aria-current',String(r.button===button))
-    if(clicked) history.replaceState(null,'','?aula='+lesson.id)
-    viewer.replaceChildren()
-    add(viewer,'small',m.title)
-    add(viewer,'h2',lesson.title)
-    const video = lesson.type==='video' && youtubeId(lesson.content||'')
-    if(video) {
-      const frame = add(viewer,'iframe')
-      frame.title = lesson.title
-      frame.allow = 'encrypted-media; picture-in-picture; fullscreen'
-      frame.allowFullscreen = true
-      frame.src = 'https://www.youtube-nocookie.com/embed/'+video
-      const link = add(viewer,'a','Assistir no YouTube ↗','course-open')
-      link.href = 'https://www.youtube.com/watch?v='+video
-      link.target = '_blank'
-      link.rel = 'noopener noreferrer'
-    } else if(lesson.type==='text') {
-      add(viewer,'p',lesson.content)
-    } else if(/^https?:\/\//i.test(lesson.content||'')) {
-      const link = add(viewer,'a','Abrir conteúdo ↗','course-open')
-      link.href = lesson.content
-      link.target = '_blank'
-      link.rel = 'noopener noreferrer'
-    }
-    if(lesson.description) add(viewer,'p',lesson.description)
-    if(lesson.materials?.length) {
-      add(viewer,'h3','Materiais da aula')
-      for(const file of lesson.materials) {
-        const download = add(viewer,'a','','course-download')
-        download.href = '/api/course-materials/'+file.id
-        add(download,'span',file.name)
-        add(download,'small','PDF • '+Math.ceil(file.size/1024)+' KB ↓')
-      }
-    }
-    if(clicked && matchMedia('(max-width: 800px)').matches) viewer.scrollIntoView({behavior:'smooth'})
-  }
-  const current = new URLSearchParams(location.search).get('aula')
-  choose(rows.find(r=>String(r.lesson.id)===current)||rows[0])
-}
-
 function renderCourse(course) {
   document.title = course.title+' | Bereshit Designer'
   root.querySelector('h1').textContent = course.title
   status.hidden = true
-  if(course.hasAccess && course.modules.some(m=>m.lessons.length)) return renderClassroom(course)
+  if(course.hasAccess && course.modules.some(m=>m.lessons.length)) return renderClassroom(course,root,list)
   list.className = 'course-detail'
   const summary = add(list,'div','','course-card')
   cover(summary, course.cover_image, 0)

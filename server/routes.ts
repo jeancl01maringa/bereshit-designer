@@ -7,6 +7,7 @@ import { storeCatalogImage } from './catalog-images';
 import { catalogFeed } from './catalog-feed';
 import { account } from "./account";
 import { registerCourseEditor } from "./course-editor";
+import { registerLessonActivity } from "./lesson-activity";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -90,6 +91,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
   registerCourseEditor(app, hasCourseSubscription);
+  registerLessonActivity(app, hasCourseSubscription);
   app.get('/api/admin/webhooks', async (_req,res) => {
     res.set('Cache-Control','private, no-store');
     try {
@@ -7214,6 +7216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               'type', cl.type,
               'content', cl.content,
               'duration', cl.duration_seconds,
+              'rating', (select r.rating from lesson_ratings r where r.lesson_id=cl.id and r.user_id=$2),
               'materials', coalesce((select json_agg(json_build_object('id',f.id,'name',f.name,'size',f.size) order by f.id)
                 from course_materials f where f.lesson_id=cl.id),'[]'::json),
               'order', cl.order,
@@ -7243,6 +7246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         ...course,
+        student: {username:req.user.username, profile_image:req.user.profileImage},
         modules: modulesResult.rows.map(module => ({
           ...module,
           lessons: module.lessons || []
@@ -7255,154 +7259,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/course-progress', async (req, res) => {
-    try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: 'Não autenticado' });
-      }
-
-      const userId = req.user.id;
-      const { lessonId, isCompleted } = req.body;
-
-      const query = `
-        INSERT INTO course_progress (user_id, lesson_id, is_completed, completed_at)
-        VALUES ($1, $2, $3, $4)
-        ON CONFLICT (user_id, lesson_id) 
-        DO UPDATE SET 
-          is_completed = $3,
-          completed_at = CASE WHEN $3 = true THEN NOW() ELSE NULL END
-        RETURNING *
-      `;
-
-      const completedAt = isCompleted ? new Date() : null;
-      const result = await pool.query(query, [userId, lessonId, isCompleted, completedAt]);
-
-      res.json(result.rows[0]);
-    } catch (error: any) {
-      console.error('Erro ao salvar progresso:', error);
-      res.status(500).json({ message: 'Erro ao salvar progresso' });
-    }
-  });
-
-  // Rotas para avaliações das aulas
-  app.post("/api/lessons/:id/rating", async (req, res) => {
-    try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: 'Não autorizado' });
-      }
-
-      const lessonId = parseInt(req.params.id);
-      const { rating } = req.body;
-      const userId = req.user.id;
-
-      if (!rating || rating < 1 || rating > 5) {
-        return res.status(400).json({ message: 'Avaliação deve ser entre 1 e 5' });
-      }
-
-      // Verificar se já existe avaliação do usuário para esta aula
-      const existing = await pool.query(`
-        SELECT id FROM lesson_ratings 
-        WHERE lesson_id = $1 AND user_id = $2
-      `, [lessonId, userId]);
-
-      if (existing.rows.length > 0) {
-        // Atualizar avaliação existente
-        await pool.query(`
-          UPDATE lesson_ratings 
-          SET rating = $1, updated_at = CURRENT_TIMESTAMP 
-          WHERE lesson_id = $2 AND user_id = $3
-        `, [rating, lessonId, userId]);
-      } else {
-        // Criar nova avaliação
-        await pool.query(`
-          INSERT INTO lesson_ratings (lesson_id, user_id, rating)
-          VALUES ($1, $2, $3)
-        `, [lessonId, userId, rating]);
-      }
-
-      res.json({ success: true });
-    } catch (error: any) {
-      console.error('Erro ao salvar avaliação:', error);
-      res.status(500).json({ message: 'Erro interno do servidor' });
-    }
-  });
-
-  // Buscar avaliação média da aula
-  app.get("/api/lessons/:id/rating", async (req, res) => {
-    try {
-      const lessonId = parseInt(req.params.id);
-
-      const result = await pool.query(`
-        SELECT 
-          COALESCE(AVG(rating), 0) as average_rating,
-          COUNT(rating) as rating_count
-        FROM lesson_ratings 
-        WHERE lesson_id = $1
-      `, [lessonId]);
-
-      res.json(result.rows[0]);
-    } catch (error: any) {
-      console.error('Erro ao buscar avaliação:', error);
-      res.status(500).json({ message: 'Erro interno do servidor' });
-    }
-  });
-
-  // Rotas para comentários das aulas
-  app.post("/api/lessons/:id/comments", async (req, res) => {
-    try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: 'Não autorizado' });
-      }
-
-      const lessonId = parseInt(req.params.id);
-      const { comment } = req.body;
-      const userId = req.user.id;
-
-      if (!comment || comment.trim().length === 0) {
-        return res.status(400).json({ message: 'Comentário não pode estar vazio' });
-      }
-
-      const result = await pool.query(`
-        INSERT INTO lesson_comments (lesson_id, user_id, comment)
-        VALUES ($1, $2, $3)
-        RETURNING id, created_at
-      `, [lessonId, userId, comment.trim()]);
-
-      res.json({
-        id: result.rows[0].id,
-        createdAt: result.rows[0].created_at,
-        success: true
-      });
-    } catch (error: any) {
-      console.error('Erro ao salvar comentário:', error);
-      res.status(500).json({ message: 'Erro interno do servidor' });
-    }
-  });
-
-  // Buscar comentários da aula
-  app.get("/api/lessons/:id/comments", async (req, res) => {
-    try {
-      const lessonId = parseInt(req.params.id);
-
-      const result = await pool.query(`
-        SELECT 
-          lc.id,
-          lc.comment,
-          lc.created_at,
-          u.username,
-          u.profile_image
-        FROM lesson_comments lc
-        JOIN users u ON lc.user_id = u.id
-        WHERE lc.lesson_id = $1
-        ORDER BY lc.created_at DESC
-      `, [lessonId]);
-
-      res.json(result.rows);
-    } catch (error: any) {
-      console.error('Erro ao buscar comentários:', error);
-      res.status(500).json({ message: 'Erro interno do servidor' });
-    }
-  });
 
   // === ROTAS PARA INVESTIMENTOS EM TRÁFEGO ===
 
