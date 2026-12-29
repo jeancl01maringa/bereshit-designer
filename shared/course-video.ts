@@ -16,3 +16,22 @@ export function youtubeId(value: string) {
 export function duration(seconds: number) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2,'0')).join(':');
 }
+
+// Prefer the YouTube cover selected by the creator. Smaller videos may only have HQ.
+export function loadYoutubePoster(image: HTMLImageElement, video: string) {
+  const sizes = ['maxresdefault','hqdefault'];
+  image.alt = '';
+  image.referrerPolicy = 'no-referrer';
+  image.hidden = true;
+  function next() {
+    const size = sizes.shift();
+    if (!size) {image.hidden=true;return}
+    image.src = 'https://i.ytimg.com/vi/'+video+'/'+size+'.jpg';
+  }
+  image.onerror = next;
+  image.onload = () => {
+    if (image.naturalWidth<320) next();
+    else image.hidden=false;
+  };
+  next();
+}

@@ -1,5 +1,5 @@
 import pdfIcon from './lesson-pdf.webp'
-import { youtubeId, duration } from '../../shared/course-video'
+import { youtubeId, duration, loadYoutubePoster } from '../../shared/course-video'
 import './lesson-room.css'
 
 function el(parent, tag, css = '', text = '') {
@@ -73,7 +73,7 @@ function connectPlayer(frame, onDuration) {
   return ()=>player?.destroy()
 }
 
-function videoPreview(view, lesson, label, heading, onDuration) {
+function videoPreview(view, lesson, label, onDuration) {
   const video = lesson.type==='video' && youtubeId(lesson.content||'')
   if(!video) {
     if(lesson.type==='text') el(view,'p','lr-card',lesson.content)
@@ -86,6 +86,8 @@ function videoPreview(view, lesson, label, heading, onDuration) {
     return
   }
   const box = el(view,'div','lr-video')
+  const poster = el(box,'img','lr-poster')
+  loadYoutubePoster(poster,video)
   const badge = el(box,'span','lr-tag')
   icon(badge,'smart_display')
   badge.append(label)
@@ -94,7 +96,7 @@ function videoPreview(view, lesson, label, heading, onDuration) {
   external.target = '_blank'
   external.rel = 'noopener noreferrer'
   const play = button(box,'lr-play','Reproduzir '+lesson.title,'play_arrow')
-  el(box,'span','lr-video-name',heading)
+  poster.onclick = ()=>play.click()
   const controls = el(box,'div','lr-controls')
   const seek = el(controls,'input','lr-seek')
   seek.type = 'range'
@@ -199,7 +201,7 @@ function discussion(view,lesson,student) {
   input.value = lesson.draft || ''
   const submit = el(form,'button','lr-publish')
   icon(submit,'send')
-  submit.append('Publicar')
+  submit.append('Enviar')
   const feedback = el(card,'div','lr-feedback')
   feedback.setAttribute('role','status')
   const thread = el(card,'div','lr-thread')
@@ -210,10 +212,9 @@ function discussion(view,lesson,student) {
     submit.disabled = pending || loading || !input.value.trim()
     more.disabled = pending || loading
   }
-  input.oninput = ()=>{lesson.draft=input.value;update()}
-  function show(item,prepend=false) {
+  input.oninput = ()=>{feedback.textContent='';lesson.draft=input.value;update()}
+  function show(item) {
     const row = el(thread,'article','lr-comment')
-    if(prepend) thread.prepend(row)
     avatar(row,item)
     const body = el(row,'div')
     const title = el(body,'div','lr-flex')
@@ -223,6 +224,18 @@ function discussion(view,lesson,student) {
     time.dateTime = date.toISOString()
     time.title = date.toLocaleString('pt-BR')
     el(body,'p','',item.comment)
+    if(item.reply){
+      const reply = el(body,'div','lr-reply')
+      const author = el(reply,'div','lr-flex')
+      el(author,'strong','',item.reply_author ? item.reply_author+' • Equipe' : 'Equipe Bereshit')
+      if(item.replied_at){
+        const date = new Date(item.replied_at)
+        const when = el(author,'time','',relative(date))
+        when.dateTime = date.toISOString()
+        when.title = date.toLocaleString('pt-BR')
+      }
+      el(reply,'p','',item.reply)
+    }
   }
   async function load() {
     loading = true
@@ -252,12 +265,10 @@ function discussion(view,lesson,student) {
     input.readOnly=true
     update()
     try {
-      const item = await post(url,{comment:input.value.trim()})
-      show({...student,...item},true)
-      total++
+      await post(url,{comment:input.value.trim()})
       input.value = lesson.draft = ''
-      feedback.textContent='Comentário publicado.'
-    } catch { feedback.textContent='Não foi possível publicar. Tente novamente.' }
+      feedback.textContent='Comentário enviado para aprovação.'
+    } catch { feedback.textContent='Não foi possível enviar. Tente novamente.' }
     finally {pending=false;input.readOnly=false;update()}
   }
   load()
@@ -293,7 +304,6 @@ function details(view,row,refresh) {
       try {
         const result = await post('/api/lessons/'+lesson.id+'/rating',{rating:n})
         lesson.rating = result.rating
-        message.textContent='Avaliação salva.'
       } catch {message.textContent='Não foi possível salvar a avaliação.'}
       finally {lesson.savingRating=false;refresh()}
     }
@@ -450,9 +460,9 @@ export function renderClassroom(course,root,list) {
       row.group.open = true
       row.choice.setAttribute('aria-current','true')
       view.replaceChildren()
-      const {lesson,heading,number,index} = row
+      const {lesson,number,index} = row
       document.title = lesson.title+' • '+course.title+' | Bereshit Designer'
-      destroyPlayer = videoPreview(view,lesson,'Módulo '+number+' • Aula '+index,heading,seconds=>{
+      destroyPlayer = videoPreview(view,lesson,'Módulo '+number+' • Aula '+index,seconds=>{
         if(lesson.duration!==seconds){
           lesson.duration=seconds
           try {sessionStorage.setItem('duration:'+youtubeId(lesson.content),String(seconds))} catch {}

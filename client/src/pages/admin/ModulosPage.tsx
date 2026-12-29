@@ -6,7 +6,8 @@ import { AdminLayout } from "@/components/admin/layout/AdminLayout";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { youtubeId, duration } from "@shared/course-video";
+import { CourseComments } from './CourseComments';
+import { youtubeId, duration, loadYoutubePoster } from "@shared/course-video";
 import "./course-editor.css";
 
 type Material = {id:number; name:string; size:number};
@@ -29,6 +30,12 @@ function Editor({endpoint}:{endpoint:string}) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [section,setSection] = useState("principal");
+  const [comments,setComments] = useState(location.hash==="#comentarios");
+  const [moderating,setModerating] = useState(false);
+  function toggleComments(show:boolean) {
+    setComments(show);
+    history.replaceState(history.state,"",location.pathname+location.search+(show?"#comentarios":""));
+  }
   const [open,setOpen] = useState<number[]>([]);
   const [checked,setChecked] = useState<number[]>([]);
   const [search,setSearch] = useState("");
@@ -48,6 +55,10 @@ function Editor({endpoint}:{endpoint:string}) {
   const expanded = visible.every(m=>open.includes(m.id));
   const selected = visible.length>0 && visible.every(m=>checked.includes(m.id));
   const video = youtubeId(lesson?.content.trim() || "");
+  const preview = useRef<HTMLImageElement>(null);
+  useEffect(()=>{
+    if(video && preview.current) loadYoutubePoster(preview.current,video);
+  },[video,playing,comments]);
   const position = group?.lessons.findIndex(l=>l.id===lesson?.id) ?? -1;
   const fail = (message:string) => toast({variant:"destructive",title:"Confira o conteúdo",description:message});
   const discard = () => !dirty || confirm("Descartar as alterações ainda não salvas nesta aula?");
@@ -161,8 +172,14 @@ function Editor({endpoint}:{endpoint:string}) {
     <fieldset disabled={busy}>
     <div className="ce-toolbar">
       <small>Vitrine</small>
-      {Object.entries(sections).map(([key,label])=><button key={key} aria-pressed={section===key}
-        className={"ce-pill "+(section===key?"ce-blue":"")} onClick={()=>{if(discard()) switchSection(course,key)}}>{label}</button>)}
+      {Object.entries(sections).map(([key,label])=><button key={key} disabled={moderating} aria-pressed={!comments && section===key}
+        className={"ce-pill "+(!comments && section===key?"ce-blue":"")} onClick={()=>{
+          if(comments && key===section) return toggleComments(false);
+          if(discard()){toggleComments(false);switchSection(course,key)}
+        }}>{label}</button>)}
+      <button className={"ce-pill "+(comments?"ce-blue":"")} aria-pressed={comments}
+        onClick={()=>toggleComments(true)}>Comentários</button>
+      {!comments && <>
       <label className="ce-search ce-push"><Search/><input aria-label="Buscar módulos ou aulas" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar módulos ou aulas…"/></label>
       <button className="ce-pill" disabled={!lesson} onClick={()=>input.current?.click()}><FileUp/>Enviar arquivos</button>
       <DropdownMenu><DropdownMenuTrigger className="ce-pill ce-blue">Criar <ChevronDown/></DropdownMenuTrigger>
@@ -170,8 +187,9 @@ function Editor({endpoint}:{endpoint:string}) {
           <DropdownMenuItem onSelect={()=>{if(discard())setModal(null)}}>Novo módulo</DropdownMenuItem>
           <DropdownMenuItem disabled={!groups.length} onSelect={()=>{if(discard())select(group||groups[0],blank,true)}}>Nova aula</DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu></>}
     </div>
+    {comments ? <CourseComments courseId={course.id} onBusy={setModerating}/> : <>
     <div className="ce-options">
       <label><input type="checkbox" checked={selected} disabled={!visible.length} onChange={()=>setChecked(selected?[]:visible.map(m=>m.id))}/>Selecionar todos</label>
       {checked.length>0 && <DropdownMenu><DropdownMenuTrigger>Mover ({checked.length}) <ChevronDown/></DropdownMenuTrigger>
@@ -228,9 +246,10 @@ function Editor({endpoint}:{endpoint:string}) {
         <div className="ce-player">
           {video && playing===video?
             <iframe title={lesson.title||"Prévia da aula"} src={"https://www.youtube-nocookie.com/embed/"+video+"?autoplay=1"} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/>:
-            <><span><Youtube/>Pré-visualização • YouTube</span>
+            <>{video && <img key={video} ref={preview} className="ce-cover" alt="" onClick={()=>setPlaying(video)}/>}
+              <span><Youtube/>Pré-visualização • YouTube</span>
               <button disabled={!video} title="Reproduzir prévia" onClick={()=>setPlaying(video||"")}><Play size={22}/></button>
-              <p>{video?lesson.title:"Cole um link do YouTube para assistir à prévia"}</p></>}
+              {!video && <p>Cole um link do YouTube para assistir à prévia</p>}</>}
         </div>
         <label>Link do vídeo (YouTube) {video && <b>Link vinculado</b>}
           <span className="ce-url"><Link2/><input type="text" placeholder="https://www.youtube.com/watch?v=…" value={lesson.content} onChange={e=>{setPlaying("");edit({content:e.target.value})}}/></span>
@@ -263,6 +282,7 @@ function Editor({endpoint}:{endpoint:string}) {
       </>}
       </div>
     </div>
+    </>}
     </fieldset>
     <Dialog open={modal!==undefined} onOpenChange={value=>{if(!value&&!busy)setModal(undefined)}}>
       <DialogContent className="bd-admin ce-dialog">
