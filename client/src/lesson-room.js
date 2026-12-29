@@ -8,10 +8,35 @@ function el(parent, tag, css = '', text = '') {
   parent.append(node)
   return node
 }
+const glyphs = {
+  arrow_back: 'M20 12H4m7-7-7 7 7 7',
+  smart_display: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM10 9l5 3-5 3Z',
+  play_arrow: 'M7 5l11 7-11 7Z',
+  volume_up: 'M3 9h4l5-4v14l-5-4H3Zm13 0q3 3 0 6m3-9q5 6 0 12',
+  volume_off: 'M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6',
+  settings: 'M10 3l.6-1h2.8l.6 2.5 2.4 1.2 2.5-.8 1.9 2.4-1.4 2.3.5 2.4 2 1.8-1 3-2.7.1-1.8 1.7-.2 2.6-3 .7-1.8-2-2.4-.4-2.2 1.3-2.1-2.3.9-2.7L4.3 14 2 13.2v-3L4.5 9l1-2-.7-2.4L7.2 3 9 4.5Zm5.4 9a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Z',
+  fullscreen: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  send: 'M3 4l18 8-18 8 2-8ZM5 12h15',
+  star: 'M12 2.4l2.9 6.1 6.6.9-4.8 4.8 1.2 6.7-5.9-3.2-5.9 3.2 1.2-6.7-4.8-4.8 6.6-.9Z',
+  radio_button_unchecked: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z',
+  expand_less: 'M7 14l5-5 5 5',
+  expand_more: 'M7 10l5 5 5-5'
+}
+glyphs.check_circle = glyphs.radio_button_unchecked+'M8 12l3 3 5-6'
 function icon(parent, name) {
-  const i = el(parent, 'span', 'material-symbols-outlined', name)
-  i.setAttribute('aria-hidden','true')
-  return i
+  if(name==='picture_as_pdf'){
+    const pdf = el(parent,'span','material-symbols-outlined',name)
+    pdf.setAttribute('aria-hidden','true')
+    return pdf
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+  const path = document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',glyphs[name])
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  svg.append(path)
+  parent.append(svg)
+  return path
 }
 function button(parent, css, label, glyph) {
   const b = el(parent,'button',css)
@@ -83,7 +108,8 @@ function videoPreview(view, lesson, label, heading, onDuration) {
   seek.disabled = !lesson.duration
   seek.setAttribute('aria-label','Iniciar em')
   const barPlay = button(controls,'','Reproduzir','play_arrow')
-  const sound = button(controls,'','Iniciar sem som','volume_up')
+  const sound = button(controls,'','Iniciar sem som')
+  const speaker = icon(sound,'volume_up')
   const clock = el(controls,'code')
   seek.oninput = ()=>{
     const time = Number(seek.value)
@@ -98,7 +124,7 @@ function videoPreview(view, lesson, label, heading, onDuration) {
     sound.setAttribute('aria-pressed',String(muted))
     sound.title = muted?'Iniciar com som':'Iniciar sem som'
     sound.setAttribute('aria-label',sound.title)
-    sound.firstChild.textContent = muted?'volume_off':'volume_up'
+    speaker.setAttribute('d',muted?glyphs.volume_off:glyphs.volume_up)
   }
   const options = button(controls,'lr-settings','Opções de reprodução','settings')
   const menu = el(box,'div','lr-menu')
@@ -377,6 +403,11 @@ export function renderClassroom(course,root,list) {
       const items = el(group,'div','lr-items')
       groups.push({stats,module})
       module.lessons.forEach((lesson,i)=>{
+        // Reuse durations returned by YouTube during this browser session.
+        const key = youtubeId(lesson.content||'')
+        if(key && !lesson.duration){
+          try {lesson.duration = Number(sessionStorage.getItem('duration:'+key))||null} catch {}
+        }
         const choice = button(items,'lr-choice',lesson.title)
         const check = icon(choice,'radio_button_unchecked')
         const heading = pad(i+1)+'. '+lesson.title
@@ -402,7 +433,7 @@ export function renderClassroom(course,root,list) {
         (lessons.every(l=>l.duration)?' • '+Math.ceil(total/60)+' min':'')
     }
     for(const {lesson,choice,time,check} of rows){
-      check.textContent = lesson.isCompleted?'check_circle':'radio_button_unchecked'
+      check.setAttribute('d',lesson.isCompleted?glyphs.check_circle:glyphs.radio_button_unchecked)
       choice.classList.toggle('complete',lesson.isCompleted)
       choice.setAttribute('aria-label',lesson.title+(lesson.isCompleted?', concluída':''))
       time.textContent = lesson.duration?duration(lesson.duration):''
@@ -423,7 +454,11 @@ export function renderClassroom(course,root,list) {
       const {lesson,heading,number,index} = row
       document.title = lesson.title+' • '+course.title+' | Bereshit Designer'
       destroyPlayer = videoPreview(view,lesson,'Módulo '+number+' • Aula '+index,heading,seconds=>{
-        if(lesson.duration!==seconds){lesson.duration=seconds;refresh()}
+        if(lesson.duration!==seconds){
+          lesson.duration=seconds
+          try {sessionStorage.setItem('duration:'+youtubeId(lesson.content),String(seconds))} catch {}
+          refresh()
+        }
       })
       details(view,row,refresh)
       discussion(view,lesson,course.student||{})
