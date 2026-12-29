@@ -1,694 +1,287 @@
-import { useState, useEffect } from "react";
-import { useParams, useLocation } from "wouter";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Helmet } from "react-helmet";
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { useEffect, useRef, useState } from "react";
+import { useParams } from "wouter";
+import { DragDropContext, Draggable, Droppable, type DropResult } from "react-beautiful-dnd";
+import { Check, ChevronDown, ChevronsUpDown, CirclePlay, Eye, FileText, FileUp, GripVertical, Link2, Paperclip, Pencil, Play, Plus, Search, Trash2, X, Youtube } from "lucide-react";
 import { AdminLayout } from "@/components/admin/layout/AdminLayout";
-import { PageHeader } from "@/components/admin/layout/PageHeader";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, ArrowLeft, Edit, Trash2, MoreHorizontal, GripVertical, ChevronDown, ChevronRight, Upload, Search, Maximize2, Copy, FileText, Heart, MessageSquare, Eye } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { youtubeId, duration } from "@shared/course-video";
+import "./course-editor.css";
 
-interface Module {
-  id: number;
-  courseId: number;
-  title: string;
-  description: string;
-  orderIndex: number;
-  lessonCount?: number;
-  lessons?: Lesson[];
-}
-
-interface Course {
-  id: number;
-  title: string;
-  description?: string;
-}
-
-interface Lesson {
-  id: number;
-  moduleId: number;
-  title: string;
-  description: string;
-  content: string;
-  type: 'video' | 'text' | 'quiz';
-  duration?: number;
-  orderIndex: number;
-  isPublished?: boolean;
-}
+type Material = {id:number; name:string; size:number};
+type Lesson = {id:number; title:string; description:string; active:boolean; content:string; duration:number|null; materials:Material[]};
+type Group = {id:number; title:string; section:string; lessons:Lesson[]};
+type Course = {id:number; title:string; version:number; active:boolean; modules:Group[]; savedId?:number};
+const sections = {principal:"Principal", adicional:"Adicional", trilhas:"Trilhas"};
+const blank:Lesson = {id:0,title:"",description:"",active:false,content:"",duration:null,materials:[]};
+const num = (n:number) => String(n).padStart(2,"0");
+const size = (bytes:number) => bytes>=1048576 ? (bytes/1048576).toFixed(1)+" MB" : Math.ceil(bytes/1024)+" KB";
 
 export default function ModulosPage() {
-  const params = useParams();
-  const [, setLocation] = useLocation();
-  const courseId = parseInt(params.courseId || "0");
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  
-  const [selectedAll, setSelectedAll] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
-  const [expandedModules, setExpandedModules] = useState<Set<number>>(new Set());
-  const [editingTitle, setEditingTitle] = useState<string | null>(null);
-  const [tempTitle, setTempTitle] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const {courseId} = useParams();
+  return <AdminLayout><Editor key={courseId} endpoint={"/api/admin/courses/"+courseId+"/content"}/></AdminLayout>
+}
 
-  // Buscar curso
-  const { data: course } = useQuery<Course>({
-    queryKey: [`/api/admin/courses/${courseId}`],
-  });
+function Editor({endpoint}:{endpoint:string}) {
+  const {toast} = useToast();
+  const [course,setCourse] = useState<Course>();
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  const [section,setSection] = useState("principal");
+  const [open,setOpen] = useState<number[]>([]);
+  const [checked,setChecked] = useState<number[]>([]);
+  const [search,setSearch] = useState("");
+  const [modal,setModal] = useState<Group|null>();
+  const [groupId,setGroupId] = useState(0);
+  const [lesson,setLesson] = useState<Lesson>();
+  const [time,setTime] = useState("");
+  const [file,setFile] = useState<File>();
+  const [playing,setPlaying] = useState("");
+  const [dirty,setDirty] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const groups = course?.modules.filter(m=>m.section===section) || [];
+  const group = groups.find(m=>m.id===groupId);
+  const query = search.toLocaleLowerCase().trim();
+  const visible = groups.filter(m=>!query || m.title.toLowerCase().includes(query) || m.lessons.some(l=>l.title.toLowerCase().includes(query)));
+  const expanded = visible.every(m=>open.includes(m.id));
+  const selected = visible.length>0 && visible.every(m=>checked.includes(m.id));
+  const video = youtubeId(lesson?.content.trim() || "");
+  const position = group?.lessons.findIndex(l=>l.id===lesson?.id) ?? -1;
+  const fail = (message:string) => toast({variant:"destructive",title:"Confira o conteúdo",description:message});
+  const discard = () => !dirty || confirm("Descartar as alterações ainda não salvas nesta aula?");
 
-  // Buscar módulos com aulas
-  const { data: modules = [], isLoading } = useQuery<Module[]>({
-    queryKey: [`/api/admin/courses/${courseId}/modules`],
-    select: (data) => data.map(module => ({
-      ...module,
-      lessons: module.lessons || []
-    }))
-  });
+  function select(m?:Group,l?:Lesson,scroll=false) {
+    setGroupId(m?.id||0);
+    setLesson(l);
+    setTime(l?.duration ? duration(l.duration) : "");
+    setFile(undefined);
+    setPlaying("");
+    setDirty(false);
+    if(m) setOpen(ids=>ids.includes(m.id)?ids:[...ids,m.id]);
+    if(scroll && window.innerWidth<1100) requestAnimationFrame(()=>panel.current?.scrollIntoView({behavior:"smooth"}));
+  }
+  function switchSection(data:Course,key:string) {
+    setSection(key);
+    setSearch("");
+    setOpen([]);
+    setChecked([]);
+    const list = data.modules.filter(m=>m.section===key);
+    const first = list.find(m=>m.lessons.length) || list[0];
+    select(first,first?.lessons[0]);
+  }
+  useEffect(()=>{
+    const controller = new AbortController();
+    fetch(endpoint,{signal:controller.signal,cache:"no-store"}).then(async res=>{
+      if(!res.ok) throw Error();
+      const data = await res.json();
+      setCourse(data);
+      switchSection(data,"principal");
+      document.title = data.title+" • Conteúdo | Bereshit Designer";
+    }).catch(()=>{if(!controller.signal.aborted) setError("Não foi possível carregar este curso.")});
+    return ()=>controller.abort();
+  },[endpoint]);
+  useEffect(()=>{
+    if(!dirty && !busy) return;
+    const warn = (event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=""};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[dirty,busy]);
 
-  // Criar módulo
-  const createModuleMutation = useMutation({
-    mutationFn: async (data: { title: string }) => {
-      const res = await apiRequest("POST", `/api/admin/courses/${courseId}/modules`, {
-        title: data.title,
-        description: "",
-        orderIndex: (modules.length + 1)
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Módulo criado com sucesso!" });
-    },
-  });
-
-  // Criar aula
-  const createLessonMutation = useMutation({
-    mutationFn: async (data: { moduleId: number; title: string }) => {
-      const res = await apiRequest("POST", `/api/admin/modules/${data.moduleId}/lessons`, {
-        title: data.title,
-        description: "",
-        content: "",
-        type: "video"
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Aula criada com sucesso!" });
-    },
-  });
-
-  // Atualizar título (módulo ou aula)
-  const updateTitleMutation = useMutation({
-    mutationFn: async (data: { type: 'module' | 'lesson'; id: number; title: string }) => {
-      const endpoint = data.type === 'module' 
-        ? `/api/admin/modules/${data.id}` 
-        : `/api/admin/lessons/${data.id}`;
-      const res = await apiRequest("PUT", endpoint, { title: data.title });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      setEditingTitle(null);
-      toast({ title: "Título atualizado com sucesso!" });
-    },
-  });
-
-  // Atualizar ordem dos módulos
-  const updateModuleOrderMutation = useMutation({
-    mutationFn: async (moduleIds: number[]) => {
-      const res = await apiRequest("PUT", `/api/admin/courses/${courseId}/modules/reorder`, { moduleIds });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Ordem dos módulos atualizada!" });
-    },
-  });
-
-  // Atualizar ordem das aulas
-  const updateLessonOrderMutation = useMutation({
-    mutationFn: async (data: { moduleId: number; lessonIds: number[] }) => {
-      const res = await apiRequest("PUT", `/api/admin/modules/${data.moduleId}/lessons/reorder`, { lessonIds: data.lessonIds });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Ordem das aulas atualizada!" });
-    },
-  });
-
-  // Excluir módulo
-  const deleteModuleMutation = useMutation({
-    mutationFn: async (moduleId: number) => {
-      const res = await apiRequest("DELETE", `/api/admin/modules/${moduleId}`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Módulo excluído com sucesso!" });
-    },
-  });
-
-  // Duplicar módulo
-  const duplicateModuleMutation = useMutation({
-    mutationFn: async (moduleId: number) => {
-      const res = await apiRequest("POST", `/api/admin/modules/${moduleId}/duplicate`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Módulo duplicado com sucesso!" });
-    },
-  });
-
-  // Excluir aula
-  const deleteLessonMutation = useMutation({
-    mutationFn: async (lessonId: number) => {
-      const res = await apiRequest("DELETE", `/api/admin/lessons/${lessonId}`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Aula excluída com sucesso!" });
-    },
-  });
-
-  // Duplicar aula
-  const duplicateLessonMutation = useMutation({
-    mutationFn: async (lessonId: number) => {
-      const res = await apiRequest("POST", `/api/admin/lessons/${lessonId}/duplicate`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Aula duplicada com sucesso!" });
-    },
-  });
-
-  // Mover aula para outro módulo
-  const moveLessonMutation = useMutation({
-    mutationFn: async (data: { lessonId: number; newModuleId: number; newPosition: number }) => {
-      const res = await apiRequest("PUT", `/api/admin/lessons/${data.lessonId}/move`, {
-        newModuleId: data.newModuleId,
-        newPosition: data.newPosition
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/courses/${courseId}/modules`] });
-      toast({ title: "Aula movida com sucesso!" });
-    },
-  });
-
-  const toggleModule = (moduleId: number) => {
-    setExpandedModules(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(moduleId)) {
-        newSet.delete(moduleId);
-      } else {
-        newSet.add(moduleId);
-      }
-      return newSet;
-    });
-  };
-
-  const handleTitleEdit = (type: 'module' | 'lesson', id: number, currentTitle: string) => {
-    setEditingTitle(`${type}-${id}`);
-    setTempTitle(currentTitle);
-  };
-
-  const handleTitleSave = (type: 'module' | 'lesson', id: number) => {
-    if (tempTitle.trim()) {
-      updateTitleMutation.mutate({ type, id, title: tempTitle.trim() });
+  async function commit(action:object,success:string,pdf?:File) {
+    if(!course || busy) return;
+    setBusy(true);
+    const data = JSON.stringify({version:course.version,action});
+    const form = new FormData();
+    if(pdf){form.append("data",data);form.append("pdf",pdf)}
+    try {
+      const response = await fetch(endpoint,{method:"POST",headers:pdf?{}:{"Content-Type":"application/json"},body:pdf?form:data});
+      const result = await response.json();
+      if(!response.ok) throw new Error(result.message||"Não foi possível salvar.");
+      setCourse(result);
+      toast({title:success});
+      return result as Course;
+    } catch(e) {
+      fail(e instanceof Error && !(e instanceof SyntaxError) && !(e instanceof TypeError) ? e.message : "Falha ao salvar. Confira sua conexão e tente novamente.");
+    } finally {setBusy(false)}
+  }
+  function edit(change:Partial<Lesson>) {
+    if(lesson){setLesson({...lesson,...change});setDirty(true)}
+  }
+  async function save(active:boolean) {
+    if(!lesson || !group) return;
+    if(!lesson.title.trim()) return fail("Digite o título da aula.");
+    if(!video && (active || lesson.content.trim())) return fail("Cole um link válido do YouTube.");
+    if(time && !/^\d{1,4}:[0-5]\d$/.test(time)) return fail("Use minutos e segundos, como 06:18.");
+    if(!active && lesson.active && !confirm("Salvar como rascunho vai ocultar esta aula dos alunos. Continuar?")) return;
+    const [min,sec] = time.split(":").map(Number);
+    const result = await commit({kind:"lesson",id:lesson.id||undefined,moduleId:group.id,title:lesson.title,
+      content:lesson.content,description:lesson.description,active,duration:time?min*60+sec:null,
+      keep:lesson.materials.map(f=>f.id)},active?"Aula publicada":"Rascunho salvo",file);
+    if(result){
+      const m = result.modules.find(m=>m.id===group.id);
+      select(m,m?.lessons.find(l=>l.id===result.savedId));
+    }
+  }
+  async function remove(m:Group, l?:Lesson) {
+    if(l && !l.id){if(discard()) select(m,m.lessons[0]);return}
+    if(!l && !discard()) return;
+    if(!confirm(l ? "Excluir definitivamente esta aula e seus materiais?" : "Excluir este módulo com todas as aulas e materiais?")) return;
+    const data = await commit({kind:l?"deleteLesson":"deleteModule",id:l?.id||m.id},l?"Aula excluída":"Módulo excluído");
+    if(data) switchSection(data,section);
+  }
+  async function reorder({source,destination,type}:DropResult) {
+    if(!destination || !course || query || busy ||
+       (source.droppableId===destination.droppableId && source.index===destination.index)) return;
+    const ordered = groups.map(m=>({...m,lessons:[...m.lessons]}));
+    if(type==="MODULE"){
+      ordered.splice(destination.index,0,ordered.splice(source.index,1)[0]);
     } else {
-      setEditingTitle(null);
+      const from = ordered.find(m=>String(m.id)===source.droppableId)!;
+      const to = ordered.find(m=>String(m.id)===destination.droppableId)!;
+      const [moved] = from.lessons.splice(source.index,1);
+      to.lessons.splice(destination.index,0,moved);
+      if(moved.id===lesson?.id) setGroupId(to.id);
     }
-  };
+    setCourse({...course,modules:[...course.modules.filter(m=>m.section!==section),...ordered]});
+    const data = await commit({kind:"order",section,modules:ordered.map(m=>({id:m.id,lessons:m.lessons.map(l=>l.id)}))},"Ordem salva");
+    if(!data){setCourse(course);setGroupId(groupId)}
+  }
 
-  const handleTitleCancel = () => {
-    setEditingTitle(null);
-    setTempTitle("");
-  };
-
-  const handleAddModule = () => {
-    createModuleMutation.mutate({ 
-      title: `Novo módulo ${modules.length + 1}` 
-    });
-  };
-
-  const handleAddLesson = (moduleId: number) => {
-    createLessonMutation.mutate({ 
-      moduleId, 
-      title: `Nova aula ${modules.find(m => m.id === moduleId)?.lessons?.length ? modules.find(m => m.id === moduleId)!.lessons!.length + 1 : 1}`
-    });
-  };
-
-  const toggleItemSelection = (itemId: string) => {
-    setSelectedItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(itemId)) {
-        newSet.delete(itemId);
-      } else {
-        newSet.add(itemId);
-      }
-      return newSet;
-    });
-  };
-
-  const toggleSelectAll = () => {
-    if (selectedAll) {
-      setSelectedItems(new Set());
-    } else {
-      const allItems = new Set<string>();
-      modules.forEach(module => {
-        allItems.add(`module-${module.id}`);
-        module.lessons?.forEach(lesson => {
-          allItems.add(`lesson-${lesson.id}`);
-        });
-      });
-      setSelectedItems(allItems);
-    }
-    setSelectedAll(!selectedAll);
-  };
-
-  const handleDragEnd = (result: any) => {
-    if (!result.destination) return;
-
-    const { source, destination, draggableId } = result;
-
-    // Se está movendo módulos
-    if (source.droppableId === "modules" && destination.droppableId === "modules") {
-      const moduleIds = modules.map(m => m.id);
-      const [reorderedId] = moduleIds.splice(source.index, 1);
-      moduleIds.splice(destination.index, 0, reorderedId);
-      updateModuleOrderMutation.mutate(moduleIds);
-    }
-    
-    // Se está movendo aulas
-    else if (source.droppableId.startsWith("lessons-") && destination.droppableId.startsWith("lessons-")) {
-      const sourceModuleId = parseInt(source.droppableId.replace("lessons-", ""));
-      const destModuleId = parseInt(destination.droppableId.replace("lessons-", ""));
-      const lessonId = parseInt(draggableId.replace("lesson-", ""));
-      
-      // Se está movendo dentro do mesmo módulo
-      if (sourceModuleId === destModuleId) {
-        const module = modules.find(m => m.id === sourceModuleId);
-        if (module?.lessons) {
-          const lessonIds = module.lessons.map(l => l.id);
-          const [reorderedId] = lessonIds.splice(source.index, 1);
-          lessonIds.splice(destination.index, 0, reorderedId);
-          updateLessonOrderMutation.mutate({ moduleId: sourceModuleId, lessonIds });
-        }
-      }
-      // Se está movendo para outro módulo
-      else {
-        moveLessonMutation.mutate({
-          lessonId,
-          newModuleId: destModuleId,
-          newPosition: destination.index + 1
-        });
-      }
-    }
-  };
-
-  const handlePreviewCourse = () => {
-    setLocation(`/cursos/${courseId}`);
-  };
-
-  return (
-    <AdminLayout>
-      <Helmet>
-        <title>Gerenciar Módulos - Admin</title>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
-          <button 
-            onClick={() => setLocation('/admin/cursos')}
-            className="hover:text-foreground transition-colors"
-          >
-            Produtos
-          </button>
-          <span>/</span>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}`)}
-            className="text-primary font-medium hover:text-primary/80 transition-colors"
-          >
-{course?.title || 'Carregando...'}
-          </button>
-          <span>/</span>
-          <span>Conteúdo</span>
+  if(!course) return <p role="status">{error || "Carregando conteúdo…"} {error && <a href="/admin/cursos">Voltar aos cursos</a>}</p>;
+  return <div className="ce" aria-busy={busy}>
+    <div className="ce-path"><a href="/admin/cursos">Cursos</a> / <b>{course.title}</b> / Conteúdo</div>
+    <header>
+      <span className="ce-icon"><FileText size={22}/></span>
+      <div><h1>{course.title}</h1><div className="ce-row">Curso online <code>ID {course.id}</code><span className="ce-chip">● {course.active?"Ativo":"Inativo"}</span></div></div>
+      <a className="ce-pill ce-push" target="_blank" rel="noopener" href={"/cursos/"+course.id+(lesson?.active?"?aula="+lesson.id:"")}><Eye/>Visualizar</a>
+    </header>
+    <nav><span>Conteúdo</span><a href={"/admin/cursos?editar="+course.id}>Configurações do curso</a></nav>
+    <fieldset disabled={busy}>
+    <div className="ce-toolbar">
+      <small>Vitrine</small>
+      {Object.entries(sections).map(([key,label])=><button key={key} aria-pressed={section===key}
+        className={"ce-pill "+(section===key?"ce-blue":"")} onClick={()=>{if(discard()) switchSection(course,key)}}>{label}</button>)}
+      <label className="ce-search ce-push"><Search/><input aria-label="Buscar módulos ou aulas" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar módulos ou aulas…"/></label>
+      <button className="ce-pill" disabled={!lesson} onClick={()=>input.current?.click()}><FileUp/>Enviar arquivos</button>
+      <DropdownMenu><DropdownMenuTrigger className="ce-pill ce-blue">Criar <ChevronDown/></DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={()=>{if(discard())setModal(null)}}>Novo módulo</DropdownMenuItem>
+          <DropdownMenuItem disabled={!groups.length} onSelect={()=>{if(discard())select(group||groups[0],blank,true)}}>Nova aula</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+    <div className="ce-options">
+      <label><input type="checkbox" checked={selected} disabled={!visible.length} onChange={()=>setChecked(selected?[]:visible.map(m=>m.id))}/>Selecionar todos</label>
+      {checked.length>0 && <DropdownMenu><DropdownMenuTrigger>Mover ({checked.length}) <ChevronDown/></DropdownMenuTrigger>
+        <DropdownMenuContent>{Object.entries(sections).filter(([k])=>k!==section).map(([k,name])=>
+          <DropdownMenuItem key={k} onSelect={async()=>{if(discard()){
+            const result = await commit({kind:"move",ids:checked,section:k},"Módulos movidos");
+            if(result) switchSection(result,k);
+          }}}>Mover para {name}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>}
+      <button className="ce-push" disabled={!visible.length||!!query} onClick={()=>setOpen(expanded?[]:groups.map(m=>m.id))}><ChevronsUpDown/>{expanded?"Recolher todos":"Expandir todos"}</button>
+    </div>
+    <div className="ce-grid">
+      <DragDropContext onDragEnd={reorder}>
+        <Droppable droppableId="modules" type="MODULE">{drop=>
+          <div ref={drop.innerRef} {...drop.droppableProps}>
+          {visible.map((m,i)=>{
+            const expanded = open.includes(m.id)||!!query;
+            const total = m.lessons.reduce((s,l)=>s+(l.duration||0),0);
+            const lessons = m.title.toLowerCase().includes(query)?m.lessons:m.lessons.filter(l=>l.title.toLowerCase().includes(query));
+            return <Draggable key={m.id} draggableId={"m"+m.id} index={i} isDragDisabled={!!query||busy}>{drag=>
+              <article className="ce-group" ref={drag.innerRef} {...drag.draggableProps}>
+                <div className="ce-heading">
+                  <span {...drag.dragHandleProps} aria-label={"Arrastar módulo "+m.title}><GripVertical/></span>
+                  <button className="ce-number" title="Selecionar módulo" aria-pressed={checked.includes(m.id)} onClick={()=>setChecked(checked.includes(m.id)?checked.filter(id=>id!==m.id):[...checked,m.id])}>{checked.includes(m.id)?<Check/>:num(groups.indexOf(m)+1)}</button>
+                  <button className="ce-toggle" aria-expanded={expanded} onClick={()=>{
+                    if(query) setSearch("");
+                    setOpen(expanded?open.filter(x=>x!==m.id):[...open,m.id]);
+                  }}><span><strong>{m.title}</strong><small>{m.lessons.length} {m.lessons.length===1?"aula":"aulas"}{total>0 && m.lessons.every(l=>l.duration)?" • "+Math.ceil(total/60)+" min":""}</small></span><ChevronDown/></button>
+                  <button title="Editar módulo" onClick={()=>setModal(m)}><Pencil/></button>
+                  <button title="Adicionar aula" onClick={()=>{if(discard())select(m,blank,true)}}><Plus/></button>
+                </div>
+                {expanded && <Droppable droppableId={String(m.id)} type="LESSON">{area=>
+                  <div className="ce-rows" ref={area.innerRef} {...area.droppableProps}>
+                  {lessons.map((l,j)=><Draggable key={l.id} draggableId={"l"+l.id} index={j} isDragDisabled={!!query||busy}>{row=>
+                    <div className="ce-lesson" aria-current={lesson?.id===l.id} ref={row.innerRef} {...row.draggableProps}>
+                      <span {...row.dragHandleProps} aria-label={"Arrastar "+l.title}><GripVertical/></span>
+                      <button onClick={()=>{if(discard())select(m,l,true)}}><CirclePlay/><span>{num(m.lessons.indexOf(l)+1)}. {l.title}</span><code>{!l.active?"Rascunho":l.duration?duration(l.duration):""}</code></button>
+                    </div>}</Draggable>)}
+                  {area.placeholder}
+                  {!lessons.length && <button className="ce-empty" onClick={()=>{if(discard())select(m,blank,true)}}><Plus/>Adicionar aula</button>}
+                  </div>}</Droppable>}
+              </article>}</Draggable>
+          })}
+          {drop.placeholder}
+          {!visible.length && (query?<p>Nenhum resultado encontrado.</p>:<button className="ce-empty" onClick={()=>setModal(null)}><Plus/>Criar módulo</button>)}
+          </div>}
+        </Droppable>
+      </DragDropContext>
+      <div ref={panel} className="ce-panel">
+      {lesson && group ? <>
+        <div className="ce-top"><div><b>Módulo {num(groups.indexOf(group)+1)} • {group.title}</b>
+          <h2>{num(position<0?group.lessons.length+1:position+1)}. {lesson.title || "Nova aula"}</h2></div>
+          <span className="ce-chip ce-push">● {dirty?"Não salvo":lesson.active?"Publicado":"Rascunho"}</span>
         </div>
-
-        {/* Course Info */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-            <FileText className="h-6 w-6 text-orange-600" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold">{course?.title || 'Carregando...'}</h1>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <span>Curso Online</span>
-              <span>ID: 2569032</span>
-              <Badge variant="outline" className="text-green-600 border-green-200">Vendas ativas</Badge>
-            </div>
-          </div>
+        <div className="ce-player">
+          {video && playing===video?
+            <iframe title={lesson.title||"Prévia da aula"} src={"https://www.youtube-nocookie.com/embed/"+video+"?autoplay=1"} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/>:
+            <><span><Youtube/>Pré-visualização • YouTube</span>
+              <button disabled={!video} title="Reproduzir prévia" onClick={()=>setPlaying(video||"")}><Play size={22}/></button>
+              <p>{video?lesson.title:"Cole um link do YouTube para assistir à prévia"}</p></>}
         </div>
-
-        {/* Tabs */}
-        <div className="flex gap-6 border-b mb-6">
-          <button className="pb-3 px-1 text-sm font-medium border-b-2 border-primary text-primary transition-colors">
-            Conteúdo
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/configuracoes`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Configurações
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/personalizacao`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Personalização
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/certificado`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Certificado
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/usuarios`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Usuários
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/turmas`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Turmas
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/comentarios`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Comentários
-          </button>
-          <button 
-            onClick={() => setLocation(`/admin/cursos/${courseId}/cadastro-gratuito`)}
-            className="pb-3 px-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Cadastro gratuito
-          </button>
+        <label>Link do vídeo (YouTube) {video && <b>Link vinculado</b>}
+          <span className="ce-url"><Link2/><input type="text" placeholder="https://www.youtube.com/watch?v=…" value={lesson.content} onChange={e=>{setPlaying("");edit({content:e.target.value})}}/></span>
+        </label>
+        <small>{lesson.content&&!video?"Confira o endereço do vídeo.":"Aceita links do YouTube, youtu.be, Shorts e vídeos incorporados."}</small>
+        <div className="ce-fields">
+          <label>Título da videoaula<input maxLength={240} value={lesson.title} placeholder="Nome da aula" onChange={e=>edit({title:e.target.value})}/></label>
+          <label>Duração<input value={time} placeholder="mm:ss" maxLength={7} onChange={e=>{setTime(e.target.value);setDirty(true)}}/></label>
         </div>
-
-        {/* Vitrine */}
-        <div className="mb-6">
-          <span className="text-sm text-muted-foreground">Vitrine</span>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex gap-4">
-            <Button variant="default" size="sm">Principal</Button>
-            <Button variant="outline" size="sm">Adicional</Button>
-            <Button variant="outline" size="sm">Trilhas</Button>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={handlePreviewCourse}
-              className="flex items-center gap-2"
-            >
-              <Eye className="h-4 w-4" />
-              Visualizar
-            </Button>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Buscar..." 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 w-64"
-              />
-            </div>
-            <Button variant="outline" size="sm" className="flex items-center gap-2">
-              <Upload className="h-4 w-4" />
-              Enviar arquivos
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="default" size="sm" className="flex items-center gap-2">
-                  Criar
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem 
-                  onClick={() => modules.length > 0 ? createLessonMutation.mutate({ moduleId: modules[0]?.id || 1, title: "Nova aula" }) : toast({ title: "Crie um módulo primeiro!", variant: "destructive" })}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nova Aula
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleAddModule}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Novo Módulo
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-
-        {/* Select All */}
-        <div className="flex items-center gap-3 mb-4">
-          <Checkbox 
-            checked={selectedAll}
-            onCheckedChange={toggleSelectAll}
-          />
-          <span className="text-sm">Selecionar todos</span>
-          <Button variant="ghost" size="sm" className="ml-auto">
-            <Maximize2 className="h-4 w-4" />
-          </Button>
-        </div>
-
-        {/* Content List */}
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="modules" type="MODULE">
-            {(provided) => (
-              <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
-                {modules.map((module, moduleIndex) => (
-                  <Draggable key={module.id} draggableId={`module-${module.id}`} index={moduleIndex}>
-                    {(provided, snapshot) => (
-                      <div 
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className={`border rounded-lg ${snapshot.isDragging ? 'shadow-lg' : ''}`}
-                      >
-                        {/* Module Header */}
-                        <div className="flex items-center gap-3 p-4 hover:bg-muted">
-                          <div {...provided.dragHandleProps}>
-                            <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
-                          </div>
-                          <Checkbox 
-                            checked={selectedItems.has(`module-${module.id}`)}
-                            onCheckedChange={() => toggleItemSelection(`module-${module.id}`)}
-                          />
-                          <button
-                            onClick={() => toggleModule(module.id)}
-                            className="flex items-center gap-2"
-                          >
-                            {expandedModules.has(module.id) ? 
-                              <ChevronDown className="h-4 w-4" /> : 
-                              <ChevronRight className="h-4 w-4" />
-                            }
-                          </button>
-                          
-                          <div className="flex-1">
-                            {editingTitle === `module-${module.id}` ? (
-                              <Input
-                                value={tempTitle}
-                                onChange={(e) => setTempTitle(e.target.value)}
-                                onBlur={() => handleTitleSave('module', module.id)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') handleTitleSave('module', module.id);
-                                  if (e.key === 'Escape') handleTitleCancel();
-                                }}
-                                autoFocus
-                                className="text-lg font-medium"
-                              />
-                            ) : (
-                              <div 
-                                onClick={() => handleTitleEdit('module', module.id, module.title)}
-                                className="cursor-pointer"
-                              >
-                                <h3 className="text-lg font-medium">{module.title}</h3>
-                                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                        <span>{module.lessons?.length || 0} conteúdos</span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => handleAddLesson(module.id)}
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleTitleEdit('module', module.id, module.title)}>
-                                  <Edit className="h-4 w-4 mr-2" />
-                                  Editar
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => duplicateModuleMutation.mutate(module.id)}>
-                                  <Copy className="h-4 w-4 mr-2" />
-                                  Duplicar
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem className="text-red-600" onClick={() => deleteModuleMutation.mutate(module.id)}>
-                                  <Trash2 className="h-4 w-4 mr-2" />
-                                  Excluir
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                            <button onClick={() => toggleModule(module.id)}>
-                              {expandedModules.has(module.id) ? 
-                                <ChevronDown className="h-4 w-4" /> : 
-                                <ChevronRight className="h-4 w-4" />
-                              }
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Lessons */}
-                        {expandedModules.has(module.id) && (
-                          <Droppable droppableId={`lessons-${module.id}`} type="LESSON">
-                            {(provided) => (
-                              <div {...provided.droppableProps} ref={provided.innerRef} className="pl-16 pb-4 space-y-2">
-                                {module.lessons?.map((lesson, lessonIndex) => (
-                                  <Draggable key={lesson.id} draggableId={`lesson-${lesson.id}`} index={lessonIndex}>
-                                    {(provided, snapshot) => (
-                                      <div 
-                                        ref={provided.innerRef}
-                                        {...provided.draggableProps}
-                                        className={`flex items-center gap-3 py-2 px-4 hover:bg-muted rounded ${snapshot.isDragging ? 'shadow-md bg-card' : ''}`}
-                                      >
-                                        <div {...provided.dragHandleProps}>
-                                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
-                                        </div>
-                                        <Checkbox 
-                                          checked={selectedItems.has(`lesson-${lesson.id}`)}
-                                          onCheckedChange={() => toggleItemSelection(`lesson-${lesson.id}`)}
-                                        />
-                                        <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
-                                          <FileText className="h-4 w-4 text-blue-600" />
-                                        </div>
-                                        <div className="flex-1">
-                                          {editingTitle === `lesson-${lesson.id}` ? (
-                                            <Input
-                                              value={tempTitle}
-                                              onChange={(e) => setTempTitle(e.target.value)}
-                                              onBlur={() => handleTitleSave('lesson', lesson.id)}
-                                              onKeyDown={(e) => {
-                                                if (e.key === 'Enter') handleTitleSave('lesson', lesson.id);
-                                                if (e.key === 'Escape') handleTitleCancel();
-                                              }}
-                                              autoFocus
-                                              className="font-medium"
-                                            />
-                                          ) : (
-                                            <div 
-                                              onClick={() => handleTitleEdit('lesson', lesson.id, lesson.title)}
-                                              className="cursor-pointer"
-                                            >
-                                              <span className="font-medium">{lesson.title}</span>
-                                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                                <MessageSquare className="h-3 w-3" />
-                                                <span>0</span>
-                                                <Heart className="h-3 w-3" />
-                                                <span>{lessonIndex < 2 ? '5' : '0'}</span>
-                                              </div>
-                                            </div>
-                                          )}
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                          {lesson.isPublished !== false && (
-                                            <Badge variant="outline" className="text-green-600 border-green-200 text-xs">
-                                              Publicado
-                                            </Badge>
-                                          )}
-                                          <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                              <Button variant="ghost" size="sm">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                              </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                              <DropdownMenuItem onClick={() => setLocation(`/admin/aulas/${lesson.id}/editar`)}>
-                                                <Edit className="h-4 w-4 mr-2" />
-                                                Editar
-                                              </DropdownMenuItem>
-                                              <DropdownMenuItem onClick={() => duplicateLessonMutation.mutate(lesson.id)}>
-                                                <Copy className="h-4 w-4 mr-2" />
-                                                Duplicar
-                                              </DropdownMenuItem>
-                                              <DropdownMenuSeparator />
-                                              <DropdownMenuItem className="text-red-600" onClick={() => deleteLessonMutation.mutate(lesson.id)}>
-                                                <Trash2 className="h-4 w-4 mr-2" />
-                                                Excluir
-                                              </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                          </DropdownMenu>
-                                        </div>
-                                      </div>
-                                    )}
-                                  </Draggable>
-                                ))}
-                                {provided.placeholder}
-                                
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm" 
-                                  onClick={() => handleAddLesson(module.id)}
-                                  className="ml-11 text-blue-600 hover:text-blue-700"
-                                >
-                                  <Plus className="h-4 w-4 mr-2" />
-                                  Adicionar
-                                </Button>
-                              </div>
-                            )}
-                          </Droppable>
-                        )}
-                      </div>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
+        <label>Descrição e orientações<textarea rows={3} maxLength={20000} value={lesson.description} placeholder="O que o aluno vai aprender?" onChange={e=>edit({description:e.target.value})}/></label>
+        <input ref={input} hidden type="file" accept="application/pdf,.pdf" onChange={e=>{
+          const pdf=e.target.files?.[0];e.target.value="";
+          if(!pdf) return;
+          if(pdf.size>4194304 || !/\.pdf$/i.test(pdf.name)) return fail("Escolha um PDF de até 4 MB.");
+          setFile(pdf);setDirty(true);
+        }}/>
+        {lesson.materials.map(f=><div className="ce-file" key={f.id}><Paperclip/><a href={"/api/course-materials/"+f.id}>{f.name}</a><code>{size(f.size)}</code>
+          <button title="Remover material" onClick={()=>edit({materials:lesson.materials.filter(x=>x.id!==f.id)})}><X/></button></div>)}
+        {file?<div className="ce-file"><Paperclip/>{file.name}<code>{size(file.size)}</code><button title="Cancelar anexo" onClick={()=>setFile(undefined)}><X/></button></div>:
+          <button className="ce-attach" onClick={()=>input.current?.click()}><Paperclip/>Anexar PDF de até 4 MB</button>}
+        <footer>
+          <button onClick={()=>remove(group,lesson)}><Trash2/>{lesson.id?"Excluir aula":"Cancelar"}</button>
+          <button className="ce-pill ce-push" onClick={()=>save(false)}>Salvar rascunho</button>
+          <button className="ce-pill ce-blue" onClick={()=>save(true)}><Check/>{busy?"Salvando…":lesson.active?"Salvar alterações":"Publicar aula"}</button>
+        </footer>
+      </>:<>
+        <h2>{group?.title || (section==="adicional"?"Bônus do curso":"Conteúdo do curso")}</h2>
+        <p className="my-4">{group?"Adicione uma aula para vincular um vídeo e materiais de apoio.":"Crie o primeiro módulo desta vitrine para organizar suas aulas."}</p>
+        <button className="ce-pill ce-blue" onClick={()=>group?select(group,blank):setModal(null)}><Plus/>{group?"Nova aula":"Novo módulo"}</button>
+      </>}
       </div>
-
-
-    </AdminLayout>
-  );
+    </div>
+    </fieldset>
+    <Dialog open={modal!==undefined} onOpenChange={value=>{if(!value&&!busy)setModal(undefined)}}>
+      <DialogContent className="bd-admin ce-dialog">
+        <DialogTitle>{modal?"Editar módulo":"Novo módulo"}</DialogTitle>
+        <form onSubmit={async e=>{
+          e.preventDefault();
+          const title=String(new FormData(e.currentTarget).get("title")).trim();
+          if(!title) return fail("Digite o nome do módulo.");
+          const data=await commit({kind:"module",title,id:modal?.id,section},"Módulo salvo");
+          if(data){
+            if(!modal){setSearch("");select(data.modules.find(m=>m.id===data.savedId),blank,true)}
+            setModal(undefined);
+          }
+        }}>
+          <label>Título do módulo<input name="title" maxLength={240} required defaultValue={modal?.title} placeholder="Ex. Primeiros passos no Canva"/></label>
+          <footer>{modal && <button type="button" disabled={busy} onClick={async()=>{await remove(modal);setModal(undefined)}}><Trash2/>Excluir módulo</button>}
+          <button type="submit" disabled={busy} className="ce-pill ce-blue ce-push">{modal?"Salvar módulo":"Criar módulo"}</button></footer>
+        </form>
+      </DialogContent>
+    </Dialog>
+  </div>
 }

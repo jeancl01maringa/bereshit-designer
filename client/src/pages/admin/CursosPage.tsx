@@ -44,6 +44,15 @@ export default function CursosPage() {
     refetchOnMount: "always",
   });
 
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("editar");
+    const course = courses.find(c => String(c.id) === id);
+    if (course) {
+      setEditor(course);
+      history.replaceState(history.state, "", location.pathname);
+    }
+  }, [courses]);
+
   // Filtrar cursos por termo de busca
   const filteredCourses = courses.filter(course =>
     course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -185,7 +194,7 @@ export default function CursosPage() {
                     <TableRow key={course.id}>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="flex items-center gap-3 font-medium">
+                          <button className="flex items-center gap-3 font-medium text-left hover:text-blue-500" onClick={() => handleManageModules(course.id)}>
                             {course.coverImage && (
                               <img alt="" loading="lazy" className="h-10 w-16 rounded-md object-cover"
                                 src={course.coverImage.replace(/(\/catalogo\/v2\/[a-f0-9]{64})\.webp$/, "$1-160.webp")}
@@ -195,7 +204,7 @@ export default function CursosPage() {
                                 }} />
                             )}
                             {course.title}
-                          </div>
+                          </button>
                           {course.shortDescription && (
                             <div className="text-sm text-muted-foreground">
                               {course.shortDescription}
@@ -249,11 +258,11 @@ export default function CursosPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => setEditor(course)}>
                               <Edit className="h-4 w-4 mr-2" />
-                              Editar
+                              Configurações do curso
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleManageModules(course.id)}>
                               <BookOpen className="h-4 w-4 mr-2" />
-                              Gerenciar Módulos
+                              Editar conteúdo e bônus
                             </DropdownMenuItem>
                             <DropdownMenuItem>
                               <Users className="h-4 w-4 mr-2" />

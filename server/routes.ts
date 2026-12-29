@@ -6,6 +6,7 @@ import { setupAuth, hashPassword } from "./auth";
 import { storeCatalogImage } from './catalog-images';
 import { catalogFeed } from './catalog-feed';
 import { account } from "./account";
+import { registerCourseEditor } from "./course-editor";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -88,6 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated() || !req.user?.isAdmin) return res.sendStatus(403);
     next();
   });
+  registerCourseEditor(app, hasCourseSubscription);
   app.get('/api/admin/webhooks', async (_req,res) => {
     res.set('Cache-Control','private, no-store');
     try {
@@ -7184,10 +7186,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           END as "hasAccess"
         FROM courses c
         LEFT JOIN course_enrollments ce ON c.id = ce.course_id AND ce.user_id = $2 AND ce.is_active = true
-        WHERE c.id = $1 AND c.is_active = true
+        WHERE c.id = $1 AND (c.is_active = true OR $4)
       `;
 
-      const courseResult = await pool.query(courseQuery, [courseId, userId, isPremium]);
+      const courseResult = await pool.query(courseQuery, [courseId, userId, isPremium, !!req.user.isAdmin]);
 
       if (courseResult.rows.length === 0) {
         return res.status(404).json({ message: 'Curso não encontrado' });
@@ -7211,6 +7213,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               'description', cl.description,
               'type', cl.type,
               'content', cl.content,
+              'duration', cl.duration_seconds,
+              'materials', coalesce((select json_agg(json_build_object('id',f.id,'name',f.name,'size',f.size) order by f.id)
+                from course_materials f where f.lesson_id=cl.id),'[]'::json),
               'order', cl.order,
               'isActive', cl.is_active,
               'createdAt', cl.created_at,
