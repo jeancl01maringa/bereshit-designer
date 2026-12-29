@@ -1,3 +1,4 @@
+import pdfIcon from './lesson-pdf.webp'
 import { youtubeId, duration } from '../../shared/course-video'
 import './lesson-room.css'
 
@@ -24,11 +25,6 @@ const glyphs = {
 }
 glyphs.check_circle = glyphs.radio_button_unchecked+'M8 12l3 3 5-6'
 function icon(parent, name) {
-  if(name==='picture_as_pdf'){
-    const pdf = el(parent,'span','material-symbols-outlined',name)
-    pdf.setAttribute('aria-hidden','true')
-    return pdf
-  }
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
   const path = document.createElementNS(svg.namespaceURI,'path')
   path.setAttribute('d',glyphs[name])
@@ -356,7 +352,10 @@ function details(view,row,refresh) {
       link.href = '/api/course-materials/'+file.id
       link.download = file.name
       link.title = 'Baixar '+file.name
-      icon(link,'picture_as_pdf')
+      const image = el(link,'img','lr-pdf')
+      image.alt = ''
+      image.width = image.height = 28
+      image.src = pdfIcon
       const info = el(link,'div')
       el(info,'span','',file.name)
       el(info,'code','','PDF • '+fileSize(file.size))
