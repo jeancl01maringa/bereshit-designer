@@ -4,6 +4,7 @@ import { DragDropContext, Draggable, Droppable, type DropResult } from "react-be
 import { Check, ChevronDown, ChevronsUpDown, CirclePlay, Eye, FileText, FileUp, GripVertical, Link2, Paperclip, Pencil, Play, Plus, Search, Trash2, X, Youtube } from "lucide-react";
 import { AdminLayout } from "@/components/admin/layout/AdminLayout";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { CourseComments } from './CourseComments';
@@ -40,6 +41,7 @@ function Editor({endpoint}:{endpoint:string}) {
   const [checked,setChecked] = useState<number[]>([]);
   const [search,setSearch] = useState("");
   const [modal,setModal] = useState<Group|null>();
+  const [deleting,setDeleting] = useState<{module:Group; lesson:Lesson}>();
   const [groupId,setGroupId] = useState(0);
   const [lesson,setLesson] = useState<Lesson>();
   const [time,setTime] = useState("");
@@ -150,13 +152,39 @@ function Editor({endpoint}:{endpoint:string}) {
       select(m,m?.lessons.find(l=>l.id===result.savedId));
     }
   }
-  async function remove(m:Group, l?:Lesson) {
-    if(l && !l.id){if(discard()) select(m,m.lessons[0]);return}
-    if(!l && !discard()) return;
-    if(!confirm(l ? "Excluir definitivamente esta aula e seus materiais?" : "Excluir este módulo com todas as aulas e materiais?")) return;
-    const data = await commit({kind:l?"deleteLesson":"deleteModule",id:l?.id||m.id},l?"Aula excluída":"Módulo excluído");
+  async function removeModule(m:Group) {
+    if(!discard() || !confirm("Excluir este módulo com todas as aulas e materiais?")) return;
+    const data = await commit({kind:"deleteModule",id:m.id},"Módulo excluído");
     if(data) switchSection(data,section);
   }
+
+  async function removeLesson() {
+    if(!deleting || busy) return;
+    const {module:m,lesson:target} = deleting;
+    if(!target.id) {
+      select(m,m.lessons[0]);
+    } else {
+      const data = await commit({kind:"deleteLesson",id:target.id},"Aula excluída");
+      if(!data) return;
+      // Preserve unsaved edits when a different row is deleted.
+      if(lesson?.id===target.id) {
+        const updated = data.modules.find(item=>item.id===m.id);
+        const index = m.lessons.findIndex(item=>item.id===target.id);
+        select(updated,updated?.lessons[index] ?? updated?.lessons[index-1]);
+      }
+    }
+    setDeleting(undefined);
+  }
+
+  function deleteButton(module:Group, item:Lesson) {
+    const label = item.id ? "Excluir aula" : "Descartar nova aula";
+    return <button type="button" className="ce-delete-lesson" title={label}
+      aria-label={label+" — "+(item.title.trim() || "Nova aula")}
+      onClick={()=>setDeleting({module,lesson:item})}>
+      <Trash2 aria-hidden="true"/>
+    </button>;
+  }
+
   async function reorder({source,destination,type}:DropResult) {
     if(!destination || !course || query || busy ||
        (source.droppableId===destination.droppableId && source.index===destination.index)) return;
@@ -245,11 +273,13 @@ function Editor({endpoint}:{endpoint:string}) {
                   {lessons.map((l,j)=><Draggable key={l.id} draggableId={"l"+l.id} index={j} isDragDisabled={!!query||busy}>{row=>
                     <div className="ce-lesson" aria-current={lesson?.id===l.id} ref={row.innerRef} {...row.draggableProps}>
                       <span {...row.dragHandleProps} aria-label={"Arrastar "+l.title}><GripVertical/></span>
+                      {deleteButton(m,l)}
                       <button onClick={()=>{if(discard())select(m,l,true)}}><CirclePlay/><span>{num(m.lessons.indexOf(l)+1)}. {l.title}</span><code>{!l.active?"Rascunho":l.duration?duration(l.duration):""}</code></button>
                     </div>}</Draggable>)}
                   {area.placeholder}
                   {creating ? (
                     <div ref={newRow} className="ce-lesson ce-new-lesson" aria-current="true">
+                      {deleteButton(m,lesson)}
                       <button onClick={()=>panel.current?.scrollIntoView({block:"start"})}>
                         <CirclePlay/><span>{lessonLabel}</span><code>Não salva</code>
                       </button>
@@ -297,7 +327,7 @@ function Editor({endpoint}:{endpoint:string}) {
         {file?<div className="ce-file"><Paperclip/>{file.name}<code>{size(file.size)}</code><button title="Cancelar anexo" onClick={()=>setFile(undefined)}><X/></button></div>:
           <button className="ce-attach" onClick={()=>input.current?.click()}><Paperclip/>Anexar PDF de até 4 MB</button>}
         <footer>
-          <button onClick={()=>remove(group,lesson)}><Trash2/>{lesson.id?"Excluir aula":"Cancelar"}</button>
+          <button onClick={()=>lesson.id || dirty ? setDeleting({module:group,lesson}) : select(group,group.lessons[0])}><Trash2/>{lesson.id?"Excluir aula":"Cancelar"}</button>
           <button className="ce-pill ce-push" onClick={()=>save(false)}>Salvar rascunho</button>
           <button className="ce-pill ce-blue" onClick={()=>save(true)}><Check/>{busy?"Salvando…":lesson.active?"Salvar alterações":"Publicar aula"}</button>
         </footer>
@@ -310,6 +340,24 @@ function Editor({endpoint}:{endpoint:string}) {
     </>}
     </>}
     </fieldset>
+    <AlertDialog open={!!deleting} onOpenChange={value=>{if(!value && !busy)setDeleting(undefined)}}>
+      {deleting && <AlertDialogContent className="bd-admin ce-delete-dialog">
+        <AlertDialogTitle>{deleting.lesson.id?"Excluir aula?":"Descartar nova aula?"}</AlertDialogTitle>
+        <AlertDialogDescription>
+          <strong>{deleting.module.title} • {deleting.lesson.title.trim() || "Nova aula"}</strong>
+          {deleting.lesson.id
+            ? "A aula, seus materiais, comentários, avaliações e o progresso dos alunos serão excluídos permanentemente."
+            : "As alterações desta aula ainda não foram salvas e serão perdidas."}
+        </AlertDialogDescription>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction disabled={busy} className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            onClick={event=>{event.preventDefault();removeLesson()}}>
+            {busy?"Excluindo…":deleting.lesson.id?"Excluir aula":"Descartar"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>}
+    </AlertDialog>
     <Dialog open={modal!==undefined} onOpenChange={value=>{if(!value&&!busy)setModal(undefined)}}>
       <DialogContent className="bd-admin ce-dialog">
         <DialogTitle>{modal?"Editar módulo":"Novo módulo"}</DialogTitle>
@@ -331,7 +379,7 @@ function Editor({endpoint}:{endpoint:string}) {
           }
         }}>
           <label>Título do módulo<input name="title" maxLength={240} required defaultValue={modal?.title} placeholder="Ex. Primeiros passos no Canva"/></label>
-          <footer>{modal && <button type="button" disabled={busy} onClick={async()=>{await remove(modal);setModal(undefined)}}><Trash2/>Excluir módulo</button>}
+          <footer>{modal && <button type="button" disabled={busy} onClick={async()=>{await removeModule(modal);setModal(undefined)}}><Trash2/>Excluir módulo</button>}
           <button type="submit" disabled={busy} className="ce-pill ce-blue ce-push">{modal?"Salvar módulo":"Criar módulo"}</button></footer>
         </form>
       </DialogContent>

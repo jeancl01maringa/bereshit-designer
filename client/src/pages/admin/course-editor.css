@@ -59,6 +59,11 @@
 .ce-rows{padding:8px;border-top:var(--line);min-height:54px}
 .ce-lesson{min-height:40px;color:var(--sub);padding:0 9px;background:hsl(var(--card));border-radius:20px}
 .ce-lesson button{padding:7px 0}
+.ce .ce-delete-lesson{flex:0 0 32px;justify-content:center;min-height:32px;border-radius:50%;color:var(--sub)}
+.ce .ce-delete-lesson:is(:hover,:focus-visible){color:#f06574;background:#ed43551a}
+.ce-delete-dialog{width:min(92vw,460px);overflow-wrap:anywhere}
+.ce-delete-dialog strong{display:block;color:hsl(var(--foreground));margin-bottom:8px}
+@media(pointer:coarse){.ce .ce-delete-lesson{flex-basis:40px;min-height:40px}}
 .ce-lesson button span{flex:1}
 .ce-lesson[aria-current=true] button span{color:hsl(var(--foreground))}
 .ce-lesson[aria-current=true] code{color:inherit}
