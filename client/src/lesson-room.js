@@ -52,7 +52,7 @@ async function post(url, data) {
 }
 
 let api
-function connectPlayer(frame, onDuration) {
+function connectPlayer(frame, lessonId, onDuration) {
   if(!api) api = new Promise(resolve=>{
     if(window.YT?.Player) return resolve(window.YT)
     window.onYouTubeIframeAPIReady = ()=>resolve(window.YT)
@@ -64,9 +64,17 @@ function connectPlayer(frame, onDuration) {
   let player
   api.then(YT=>{
     if(!frame.isConnected) return
+    let recorded = false
     function update({target}) {
       const seconds = Math.round(target.getDuration())
       if(seconds>0) onDuration(seconds)
+      const state = target.getPlayerState()
+      if(state===YT.PlayerState.PAUSED || state===YT.PlayerState.ENDED) recorded=false
+      if(state!==YT.PlayerState.PLAYING || recorded || !frame.isConnected) return
+      recorded=true
+      fetch('/api/lessons/'+lessonId+'/play',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:'{}',keepalive:true
+      }).then(res=>{if(!res.ok) recorded=false}).catch(()=>{recorded=false})
     }
     player = new YT.Player(frame, {events:{onReady:update,onStateChange:update}})
   })
@@ -159,7 +167,7 @@ function videoPreview(view, lesson, label, onDuration) {
     const params = new URLSearchParams({autoplay:1,enablejsapi:1,playsinline:1,origin:location.origin,start:seek.value,mute:muted?1:0})
     frame.src = 'https://www.youtube-nocookie.com/embed/'+video+'?'+params
     box.replaceChildren(frame)
-    destroy = connectPlayer(frame,onDuration)
+    destroy = connectPlayer(frame,lesson.id,onDuration)
   }
   start.onclick = ()=>{seek.value=0; play.click()}
   quiet.onclick = ()=>{muted=true; play.click()}

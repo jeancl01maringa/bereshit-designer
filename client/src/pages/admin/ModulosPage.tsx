@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { CourseUsers } from './CourseUsers';
 import { CourseComments } from './CourseComments';
 import { youtubeId, duration, loadYoutubePoster } from "@shared/course-video";
 import "./course-editor.css";
@@ -31,11 +32,11 @@ function Editor({endpoint}:{endpoint:string}) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [section,setSection] = useState("principal");
-  const [comments,setComments] = useState(location.hash==="#comentarios");
+  const [tab,setTab] = useState(["#comentarios","#usuarios"].includes(location.hash)?location.hash:"");
   const [moderating,setModerating] = useState(false);
-  function toggleComments(show:boolean) {
-    setComments(show);
-    history.replaceState(history.state,"",location.pathname+location.search+(show?"#comentarios":""));
+  function showTab(hash:string) {
+    setTab(hash);
+    history.replaceState(history.state,"",location.pathname+location.search+hash);
   }
   const [open,setOpen] = useState<number[]>([]);
   const [checked,setChecked] = useState<number[]>([]);
@@ -61,7 +62,7 @@ function Editor({endpoint}:{endpoint:string}) {
   const preview = useRef<HTMLImageElement>(null);
   useEffect(()=>{
     if(video && preview.current) loadYoutubePoster(preview.current,video);
-  },[video,playing,comments]);
+  },[video,playing,tab]);
   const position = group?.lessons.findIndex(l=>l.id===lesson?.id) ?? -1;
   const lessonLabel = group && lesson
     ? num(position<0?group.lessons.length+1:position+1)+". "+(lesson.title.trim() || "Nova aula")
@@ -215,14 +216,16 @@ function Editor({endpoint}:{endpoint:string}) {
     <fieldset disabled={busy}>
     <div className="ce-toolbar">
       <small>Vitrine</small>
-      {Object.entries(sections).map(([key,label])=><button key={key} disabled={moderating} aria-pressed={!comments && section===key}
-        className={"ce-pill "+(!comments && section===key?"ce-blue":"")} onClick={()=>{
-          if(comments && key===section) return toggleComments(false);
-          if(discard()){toggleComments(false);switchSection(course,key)}
+      {Object.entries(sections).map(([key,label])=><button key={key} disabled={moderating} aria-pressed={!tab && section===key}
+        className={"ce-pill "+(!tab && section===key?"ce-blue":"")} onClick={()=>{
+          if(tab && key===section) return showTab("");
+          if(discard()){showTab("");switchSection(course,key)}
         }}>{label}</button>)}
-      <button className={"ce-pill "+(comments?"ce-blue":"")} aria-pressed={comments}
-        onClick={()=>toggleComments(true)}>Comentários</button>
-      {!comments && <>
+      <button className={"ce-pill "+(tab==="#comentarios"?"ce-blue":"")} aria-pressed={tab==="#comentarios"}
+        onClick={()=>showTab("#comentarios")}>Comentários</button>
+      <button className={"ce-pill "+(tab==="#usuarios"?"ce-blue":"")} aria-pressed={tab==="#usuarios"}
+        disabled={moderating} onClick={()=>showTab("#usuarios")}>Usuários</button>
+      {!tab && <>
       <label className="ce-search ce-push"><Search/><input aria-label="Buscar módulos ou aulas" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar módulos ou aulas…"/></label>
       <button className="ce-pill" disabled={!lesson} onClick={()=>input.current?.click()}><FileUp/>Enviar arquivos</button>
       <DropdownMenu><DropdownMenuTrigger className="ce-pill ce-blue">Criar <ChevronDown/></DropdownMenuTrigger>
@@ -232,7 +235,7 @@ function Editor({endpoint}:{endpoint:string}) {
         </DropdownMenuContent>
       </DropdownMenu></>}
     </div>
-    {comments ? <CourseComments courseId={course.id} onBusy={setModerating}/> : <>
+    {tab==="#usuarios" ? <CourseUsers courseId={course.id}/> : tab==="#comentarios" ? <CourseComments courseId={course.id} onBusy={setModerating}/> : <>
     {!groups.length ? <div className="ce-empty">
       <h2>Nenhum módulo nesta seção</h2>
       <p>Use <strong>Criar → Novo módulo</strong> para começar.</p>

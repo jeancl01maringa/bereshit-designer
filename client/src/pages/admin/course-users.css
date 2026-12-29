@@ -1,0 +1,74 @@
+.cu{container-type:inline-size;padding-top:6px;font-variant-numeric:tabular-nums}
+.cu-head,.cu-person,.cu-progress>span:first-child,.cu-stats,.cu-message,.cu-pages,.cu-stars,.cu-seen,.cu-completed{
+  display:flex;align-items:center;gap:10px
+}
+.cu-head{flex-wrap:wrap;margin-bottom:20px}
+.cu-head h2{font-size:18px;letter-spacing:-.025em;font-weight:600}
+.cu-head h2 span,.cu-index,.cu-avatar{font-weight:500;color:var(--blue);background:var(--tint);border-radius:40px}
+.cu-head h2 span{font-size:12px;padding:4px 9px;vertical-align:middle}
+.cu-head .ce-search{width:min(100%,285px);order:0}
+.cu-columns,.ce .cu-row{display:grid;grid-template-columns:minmax(0,1.5fr) 108px minmax(0,1fr) minmax(0,1.1fr) 86px 18px;align-items:center;gap:16px;padding:12px 20px}
+.cu-labels,.cu-muted,.cu-latest,.cu-note,.cu-message,.cu-stats,.cu-pages,.cu-title>span{color:var(--sub);font-size:12px}
+.cu-member,.cu-message{background:hsl(var(--card));border:var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.cu-message{padding:22px}
+.ce .cu-row{text-align:left;width:100%;min-height:82px;padding-block:16px}
+.ce .cu-row:is(:hover,[aria-expanded=true]){background:var(--fill);color:inherit}
+.ce .cu-row:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:16px}
+.cu-row>svg,.cu-details summary>svg{color:var(--sub);transition:transform .15s}
+.cu-row[aria-expanded=true]>svg,.cu-details details[open] summary>svg{transform:rotate(180deg);color:var(--blue)}
+.cu strong{font-weight:550}
+.cu-avatar,.cu-index{flex:none;display:grid;place-items:center;width:36px;height:36px}
+.cu-person,.cu-person>span:last-child,.cu-latest{min-width:0;overflow-wrap:anywhere}
+.cu-person small,.cu-latest small,.cu-details small{display:block;margin-top:2px}
+.cu-latest strong{color:hsl(var(--foreground));font-size:13px}
+.cu-access{width:fit-content;border-radius:32px;padding:4px 10px;font-size:12px;background:hsl(var(--muted));color:var(--sub)}
+.cu-progress>span:first-child{justify-content:space-between;flex-wrap:wrap;gap:4px}
+.cu-bar,.cu-bar>span{display:block;height:5px;border-radius:5px}
+.cu-bar{margin-top:7px;background:hsl(var(--border))}
+.cu-bar>span{background:var(--admin-blue)}
+.cu-stars,.cu-seen,.cu-completed{gap:6px}
+.cu-stars{white-space:nowrap}
+.cu-stars svg{color:#f5aa24;fill:currentColor}
+.cu-details{padding:18px 20px;border-top:var(--line)}
+.cu-stats{flex-wrap:wrap;gap:10px 24px}
+.cu-stats strong{color:hsl(var(--foreground));margin-left:5px}
+.cu-note{margin:10px 0 18px;line-height:1.6}
+.cu-details details{border:var(--line);border-radius:14px;background:var(--fill);margin-top:8px}
+.cu-details summary{cursor:pointer;display:flex;align-items:center;padding:12px 16px;gap:12px;list-style:none}
+.cu-details summary::-webkit-details-marker{display:none}
+.cu-details summary>svg{margin-left:auto}
+.cu-index{width:30px;height:30px;font-size:12px}
+.cu-lesson{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 185px 130px 90px;border-top:var(--line);padding:13px 16px;gap:14px;font-size:12px}
+.cu-title{font-size:13px}
+.cu-title small,.cu-seen{color:var(--blue)}
+.cu-completed{color:#138556}
+.dark .cu-completed{color:#67d5a8}
+.cu-pages{justify-content:center;margin:16px 0}
+@container(max-width:850px){
+  .cu-labels{display:none}
+  .ce .cu-row{grid-template-columns:1fr auto 18px;gap:14px 10px;padding:16px}
+  .cu-row>svg{grid-area:1/3}
+  .cu-progress{grid-column:1/-1}
+  .cu-latest{grid-column:1}
+  .cu-latest::before{content:"Última reprodução";display:block;margin-bottom:2px}
+  .cu-average{grid-column:2/-1}
+  .cu-average::before{content:"Nota média";display:block;color:var(--sub);font-size:12px}
+  .cu-lesson{grid-template-columns:1fr auto;gap:8px}
+  .cu-title{grid-column:1/-1}
+  .cu-lesson>:nth-child(2){grid-column:1/-1}
+}
+@container(max-width:640px){
+  .cu-head .ce-search{order:3;width:100%;min-height:42px}
+  .cu-head button{margin-left:auto}
+  .cu-head h2{font-size:16px}
+  .cu-details{padding:12px}
+  .cu-details summary,.cu-lesson{padding:12px}
+  .cu-person{grid-column:1/3}
+  .cu-access{grid-column:1/-1}
+  .cu-stats{display:grid;gap:6px}
+  .cu-stats strong{float:right}
+}
+@media(min-width:1200px) and (max-width:1399px){
+  .ce-toolbar .ce-search{order:5;width:100%}
+  .ce-toolbar .ce-search+button{margin-left:auto}
+}

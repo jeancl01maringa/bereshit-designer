@@ -27,6 +27,18 @@ export function registerLessonActivity(app: Express, subscription: (user: Expres
     } catch {res.sendStatus(503)}
   };
 
+  app.post('/api/lessons/:id/play', access, async (_req,res) => {
+    try {
+      // A playback never overwrites an existing completion or its timestamp.
+      const result = await pool.query(`
+        INSERT INTO course_progress(lesson_id,user_id,is_completed,last_played_at)
+        SELECT id,$2,false,now() FROM course_lessons WHERE id=$1 AND type='video'
+        ON CONFLICT (user_id,lesson_id) DO UPDATE SET last_played_at=now()`,
+        res.locals.ids);
+      res.sendStatus(result.rowCount ? 204 : 404);
+    } catch {res.sendStatus(503)}
+  });
+
   app.post('/api/course-progress', access, async (req,res) => {
     const done = req.body.isCompleted;
     if (typeof done !== 'boolean') return res.sendStatus(400);

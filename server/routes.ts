@@ -8,6 +8,7 @@ import { catalogFeed } from './catalog-feed';
 import { account } from "./account";
 import { registerCourseEditor } from "./course-editor";
 import { registerLessonActivity } from "./lesson-activity";
+import { courseAccess, registerCourseUsers } from "./course-users";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -92,6 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   registerCourseEditor(app, hasCourseSubscription);
   registerLessonActivity(app, hasCourseSubscription);
+  registerCourseUsers(app);
   app.get('/api/admin/webhooks', async (_req,res) => {
     res.set('Cache-Control','private, no-store');
     try {
@@ -6038,8 +6040,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           c.created_at as "createdAt",
           COUNT(DISTINCT m.id)::int as "moduleCount",
           COUNT(DISTINCT l.id)::int as "lessonCount",
-          (SELECT count(*)::int FROM course_enrollments ce
-            WHERE ce.course_id = c.id AND ce.is_active) as "enrollmentCount"
+          (SELECT count(*)::int FROM users u
+            WHERE (${courseAccess}) IS NOT NULL) as "enrollmentCount"
         FROM courses c
         LEFT JOIN course_modules m ON c.id = m.course_id
         LEFT JOIN course_lessons l ON m.id = l.module_id

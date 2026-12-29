@@ -177,7 +177,7 @@ export default function CursosPage() {
                   <TableHead>Status</TableHead>
                   <TableHead>Módulos</TableHead>
                   <TableHead>Aulas</TableHead>
-                  <TableHead>Inscritos</TableHead>
+                  <TableHead>Com acesso</TableHead>
                   <TableHead>Criado em</TableHead>
                   <TableHead>Ações</TableHead>
                 </TableRow>
@@ -239,10 +239,10 @@ export default function CursosPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1">
+                        <a className="inline-flex items-center gap-1 hover:text-blue-500" href={`/admin/cursos/${course.id}/modulos#usuarios`} title="Ver usuários com acesso">
                           <Users className="h-4 w-4 text-muted-foreground" />
                           {course.enrollmentCount}
-                        </div>
+                        </a>
                       </TableCell>
                       <TableCell>
                         {course.createdAt ? format(new Date(course.createdAt), 'dd/MM/yyyy', { locale: ptBR }) : 'N/A'}
@@ -264,9 +264,11 @@ export default function CursosPage() {
                               <BookOpen className="h-4 w-4 mr-2" />
                               Editar conteúdo e bônus
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Users className="h-4 w-4 mr-2" />
-                              Ver Inscritos
+                            <DropdownMenuItem asChild>
+                              <a href={`/admin/cursos/${course.id}/modulos#usuarios`}>
+                                <Users className="h-4 w-4 mr-2" />
+                                Ver usuários
+                              </a>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem 
