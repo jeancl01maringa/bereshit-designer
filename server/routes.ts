@@ -6029,13 +6029,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           c.cover_image as "coverImage",
           c.is_active as "isActive",
           c.created_at as "createdAt",
-          COUNT(DISTINCT m.id) as "moduleCount",
-          COUNT(DISTINCT l.id) as "lessonCount",
-          COUNT(DISTINCT ce.id) as "enrollmentCount"
+          COUNT(DISTINCT m.id)::int as "moduleCount",
+          COUNT(DISTINCT l.id)::int as "lessonCount",
+          (SELECT count(*)::int FROM course_enrollments ce
+            WHERE ce.course_id = c.id AND ce.is_active) as "enrollmentCount"
         FROM courses c
-        LEFT JOIN modules m ON c.id = m.course_id
-        LEFT JOIN lessons l ON m.id = l.module_id
-        LEFT JOIN course_enrollments ce ON c.id = ce.course_id AND ce.is_active = true
+        LEFT JOIN course_modules m ON c.id = m.course_id
+        LEFT JOIN course_lessons l ON m.id = l.module_id
         GROUP BY c.id, c.title, c.description, c.short_description, c.cover_image, c.is_active, c.created_at
         ORDER BY c.created_at DESC
       `;
@@ -6055,6 +6055,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { title, description, shortDescription, coverImage, isActive } = req.body;
+      if (typeof title !== 'string' || !title.trim()) {
+        return res.status(400).json({message:'Informe o título do curso.'});
+      }
 
       const query = `
         INSERT INTO courses (title, description, short_description, cover_image, is_active)
@@ -6062,7 +6065,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         RETURNING *
       `;
 
-      const result = await pool.query(query, [title, description, shortDescription, coverImage, isActive]);
+      const result = await pool.query(query, [title.trim(), description, shortDescription, coverImage || null, isActive ?? true]);
       res.json(result.rows[0]);
     } catch (error: any) {
       console.error('Erro ao criar curso:', error);
@@ -6085,8 +6088,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let paramIndex = 1;
 
       if (updates.title !== undefined) {
+        if (typeof updates.title !== 'string' || !updates.title.trim()) {
+          return res.status(400).json({message:'Informe o título do curso.'});
+        }
         updateFields.push(`title = $${paramIndex}`);
-        queryParams.push(updates.title);
+        queryParams.push(updates.title.trim());
         paramIndex++;
       }
 
@@ -7130,8 +7136,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             END, 0
           ) as progress
         FROM courses c
-        LEFT JOIN modules m ON c.id = m.course_id
-        LEFT JOIN lessons l ON m.id = l.module_id
+        LEFT JOIN course_modules m ON c.id = m.course_id
+        LEFT JOIN course_lessons l ON m.id = l.module_id
         LEFT JOIN course_enrollments ce ON c.id = ce.course_id AND ce.user_id = $1 AND ce.is_active = true
         LEFT JOIN course_progress cp ON l.id = cp.lesson_id AND cp.user_id = $1 AND cp.is_completed = true
         WHERE c.is_active = true

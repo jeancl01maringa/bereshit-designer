@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Helmet } from "react-helmet";
@@ -12,11 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, Search, Edit, Trash2, Users, BookOpen, Play, FileText, ExternalLink, MoreHorizontal, Eye, Copy } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Users, BookOpen, Play, ImagePlus, MoreHorizontal, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { uploadFileToSupabase } from "@/lib/supabase";
 import { apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -33,21 +34,14 @@ export default function CursosPage() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editor, setEditor] = useState<CourseWithStats | "new" | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<CourseWithStats | null>(null);
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    shortDescription: "",
-    coverImage: "",
-    isActive: true,
-  });
 
   // Buscar cursos
-  const { data: courses = [], isLoading } = useQuery<CourseWithStats[]>({
+  const { data: courses = [], isLoading, isError, refetch } = useQuery<CourseWithStats[]>({
     queryKey: ["/api/admin/courses"],
+    refetchOnMount: "always",
   });
 
   // Filtrar cursos por termo de busca
@@ -56,53 +50,10 @@ export default function CursosPage() {
     course.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Mutation para criar curso
-  const createCourseMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
-      const res = await apiRequest("POST", "/api/admin/courses", data);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/courses"] });
-      setIsCreateDialogOpen(false);
-      resetForm();
-      toast({
-        title: "Curso criado!",
-        description: "O curso foi criado com sucesso.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erro ao criar curso",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Mutation para atualizar curso
-  const updateCourseMutation = useMutation({
-    mutationFn: async (data: typeof formData & { id: number }) => {
-      const res = await apiRequest("PUT", `/api/admin/courses/${data.id}`, data);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/courses"] });
-      setIsEditDialogOpen(false);
-      resetForm();
-      toast({
-        title: "Curso atualizado!",
-        description: "O curso foi atualizado com sucesso.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erro ao atualizar curso",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
+  function refreshCourses() {
+    queryClient.invalidateQueries({ queryKey: ["/api/admin/courses"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/courses"] });
+  }
 
   // Mutation para excluir curso
   const deleteCourseMutation = useMutation({
@@ -110,7 +61,7 @@ export default function CursosPage() {
       await apiRequest("DELETE", `/api/admin/courses/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/courses"] });
+      refreshCourses();
       setIsDeleteDialogOpen(false);
       setSelectedCourse(null);
       toast({
@@ -134,7 +85,7 @@ export default function CursosPage() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/courses"] });
+      refreshCourses();
       toast({
         title: "Status atualizado!",
         description: "O status do curso foi atualizado com sucesso.",
@@ -148,28 +99,6 @@ export default function CursosPage() {
       });
     },
   });
-
-  const resetForm = () => {
-    setFormData({
-      title: "",
-      description: "",
-      shortDescription: "",
-      coverImage: "",
-      isActive: true,
-    });
-  };
-
-  const openEditDialog = (course: CourseWithStats) => {
-    setSelectedCourse(course);
-    setFormData({
-      title: course.title,
-      description: course.description || "",
-      shortDescription: course.shortDescription || "",
-      coverImage: course.coverImage || "",
-      isActive: course.isActive,
-    });
-    setIsEditDialogOpen(true);
-  };
 
   const openDeleteDialog = (course: CourseWithStats) => {
     setSelectedCourse(course);
@@ -203,89 +132,12 @@ export default function CursosPage() {
             placeholder="Buscar cursos..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-sm"
+            className="max-w-sm course-search"
           />
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setIsCreateDialogOpen(true)} className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white">
-              <Plus className="h-4 w-4 mr-2" />
-              Novo Curso
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Criar Novo Curso</DialogTitle>
-              <DialogDescription>
-                Preencha as informações básicas do curso
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="title">Título do Curso</Label>
-                <Input
-                  id="title"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Ex: Kit de Mídias para Igrejas"
-                />
-              </div>
-              <div>
-                <Label htmlFor="shortDescription">Descrição Curta</Label>
-                <Input
-                  id="shortDescription"
-                  value={formData.shortDescription}
-                  onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                  placeholder="Descrição que aparece nos cards"
-                />
-              </div>
-              <div>
-                <Label htmlFor="description">Descrição Completa</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Descrição detalhada do curso"
-                  rows={4}
-                />
-              </div>
-              <div>
-                <Label htmlFor="coverImage">URL da Capa</Label>
-                <Input
-                  id="coverImage"
-                  value={formData.coverImage}
-                  onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                  placeholder="https://exemplo.com/capa.jpg"
-                />
-              </div>
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="isActive"
-                  checked={formData.isActive}
-                  onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-                />
-                <Label htmlFor="isActive">Curso ativo</Label>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setIsCreateDialogOpen(false);
-                  resetForm();
-                }}
-              >
-                Cancelar
-              </Button>
-              <Button 
-                onClick={() => createCourseMutation.mutate(formData)}
-                disabled={createCourseMutation.isPending || !formData.title}
-              >
-                {createCourseMutation.isPending ? "Criando..." : "Criar Curso"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => setEditor("new")}>
+          <Plus className="h-4 w-4" /> Novo Curso
+        </Button>
       </div>
 
       {/* Tabela de cursos */}
@@ -297,7 +149,12 @@ export default function CursosPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {isError ? (
+            <div role="alert" className="flex flex-wrap items-center justify-center gap-3 text-sm">
+              Não foi possível carregar os cursos.
+              <Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button>
+            </div>
+          ) : isLoading ? (
             <div className="space-y-3">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="h-16 bg-muted rounded animate-pulse"></div>
@@ -328,7 +185,17 @@ export default function CursosPage() {
                     <TableRow key={course.id}>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="font-medium">{course.title}</div>
+                          <div className="flex items-center gap-3 font-medium">
+                            {course.coverImage && (
+                              <img alt="" loading="lazy" className="h-10 w-16 rounded-md object-cover"
+                                src={course.coverImage.replace(/(\/catalogo\/v2\/[a-f0-9]{64})\.webp$/, "$1-160.webp")}
+                                onError={event => {
+                                  if (event.currentTarget.getAttribute("src") !== course.coverImage)
+                                    event.currentTarget.src = course.coverImage!;
+                                }} />
+                            )}
+                            {course.title}
+                          </div>
                           {course.shortDescription && (
                             <div className="text-sm text-muted-foreground">
                               {course.shortDescription}
@@ -380,7 +247,7 @@ export default function CursosPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEditDialog(course)}>
+                            <DropdownMenuItem onClick={() => setEditor(course)}>
                               <Edit className="h-4 w-4 mr-2" />
                               Editar
                             </DropdownMenuItem>
@@ -412,77 +279,17 @@ export default function CursosPage() {
         </CardContent>
       </Card>
 
-      {/* Dialog de edição */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Editar Curso</DialogTitle>
-            <DialogDescription>
-              Atualize as informações do curso
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="edit-title">Título do Curso</Label>
-              <Input
-                id="edit-title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-shortDescription">Descrição Curta</Label>
-              <Input
-                id="edit-shortDescription"
-                value={formData.shortDescription}
-                onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-description">Descrição Completa</Label>
-              <Textarea
-                id="edit-description"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={4}
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-coverImage">URL da Capa</Label>
-              <Input
-                id="edit-coverImage"
-                value={formData.coverImage}
-                onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="edit-isActive"
-                checked={formData.isActive}
-                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              />
-              <Label htmlFor="edit-isActive">Curso ativo</Label>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsEditDialogOpen(false);
-                resetForm();
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button 
-              onClick={() => selectedCourse && updateCourseMutation.mutate({ ...formData, id: selectedCourse.id })}
-              disabled={updateCourseMutation.isPending || !formData.title}
-            >
-              {updateCourseMutation.isPending ? "Salvando..." : "Salvar Alterações"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {editor && (
+        <CourseEditor
+          course={editor === "new" ? null : editor}
+          onClose={() => setEditor(null)}
+          onSaved={() => {
+            setSearchTerm("");
+            setEditor(null);
+            refreshCourses();
+          }}
+        />
+      )}
 
       {/* Dialog de confirmação de exclusão */}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
@@ -506,5 +313,132 @@ export default function CursosPage() {
         </AlertDialogContent>
       </AlertDialog>
     </AdminLayout>
+  );
+}
+
+type CourseEditorProps = {
+  course: CourseWithStats | null;
+  onClose: () => void;
+  onSaved: () => void;
+};
+
+function CourseEditor({ course, onClose, onSaved }: CourseEditorProps) {
+  const { toast } = useToast();
+  const [cover, setCover] = useState<File | null>(null);
+  const [savedCover, setSavedCover] = useState(course?.coverImage || "");
+  const [preview, setPreview] = useState("");
+  const [fileError, setFileError] = useState("");
+  const [active, setActive] = useState(course?.isActive ?? true);
+
+  useEffect(() => {
+    if (!cover) return;
+    const url = URL.createObjectURL(cover);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
+
+  const save = useMutation({
+    mutationFn: async (fields: FormData) => {
+      const title = String(fields.get("title") ?? "").trim();
+      if (!title) throw new Error("Informe o título do curso.");
+      let coverImage = savedCover;
+      if (cover) {
+        const result = await uploadFileToSupabase(cover, "images", "courses/" + cover.name);
+        if (!result.url) throw new Error("Não foi possível enviar a capa. Confira a imagem e tente novamente.");
+        coverImage = result.url;
+        setSavedCover(coverImage);
+        setCover(null);
+      }
+      try {
+        const path = course ? `/api/admin/courses/${course.id}` : "/api/admin/courses";
+        await apiRequest(course ? "PUT" : "POST", path, {
+          title,
+          shortDescription: fields.get("shortDescription"),
+          description: fields.get("description"),
+          coverImage: coverImage || null,
+          isActive: active,
+        });
+      } catch {
+        throw new Error("Não foi possível salvar o curso. Tente novamente.");
+      }
+    },
+    onSuccess: () => {
+      onSaved();
+      toast({ title: course ? "Curso atualizado!" : "Curso criado!" });
+    },
+  });
+
+  function selectFile(file: File) {
+    setFileError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setFileError("Escolha uma imagem PNG, JPG ou WebP.");
+      return;
+    }
+    setCover(file);
+  }
+
+  const image = cover ? preview : savedCover;
+  return (
+    <Dialog open onOpenChange={open => { if (!open && !save.isPending) onClose(); }}>
+      <DialogContent className="bd-admin course-editor max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{course ? "Editar curso" : "Criar novo curso"}</DialogTitle>
+          <DialogDescription>Preencha as informações básicas do curso.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={event => {
+          event.preventDefault();
+          if (!save.isPending) save.mutate(new FormData(event.currentTarget));
+        }}>
+          <fieldset disabled={save.isPending} className="min-w-0 space-y-4">
+            <div>
+              <Label htmlFor="title">Título do curso</Label>
+              <Input name="title" id="title" required defaultValue={course?.title} placeholder="Ex. Kit de mídias para igrejas" />
+            </div>
+            <div>
+              <Label htmlFor="shortDescription">Descrição curta</Label>
+              <Input name="shortDescription" id="shortDescription" defaultValue={course?.shortDescription ?? ""} placeholder="Descrição que aparece nos cartões" />
+            </div>
+            <div>
+              <Label htmlFor="description">Descrição completa</Label>
+              <Textarea name="description" id="description" rows={3} defaultValue={course?.description ?? ""} placeholder="Descrição detalhada do curso" />
+            </div>
+            <div>
+              <Label htmlFor="course-cover">Capa do curso</Label>
+              <div className="flex items-center gap-2">
+                <label className="course-upload" htmlFor="course-cover">
+                  <input className="sr-only" type="file" id="course-cover" accept="image/png,image/jpeg,image/webp"
+                    onChange={event => {
+                      const file = event.currentTarget.files?.[0];
+                      if (file) selectFile(file);
+                      event.currentTarget.value = "";
+                    }} />
+                  {image ? <img className="h-14 w-24 rounded-md object-cover" src={image} alt="Prévia da capa" />
+                    : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
+                  <span className="text-sm font-medium">
+                    {image ? "Trocar capa" : "Escolher imagem"}
+                    <span className="block text-xs font-normal text-muted-foreground">PNG, JPG ou WebP</span>
+                  </span>
+                </label>
+                {(image || fileError) && <Button type="button" variant="ghost" size="icon" aria-label="Remover capa"
+                  onClick={() => { setCover(null); setSavedCover(""); setFileError(""); }}>
+                  <X />
+                </Button>}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch id="isActive" checked={active} onCheckedChange={setActive} />
+              <Label htmlFor="isActive">Curso ativo</Label>
+            </div>
+            {(fileError || save.error) && <p role="alert" className="text-sm text-red-400">{fileError || save.error?.message}</p>}
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+              <Button type="submit" disabled={!!fileError || save.isPending}>
+                {save.isPending ? (cover ? "Enviando capa…" : "Salvando…") : (course ? "Salvar alterações" : "Criar curso")}
+              </Button>
+            </DialogFooter>
+          </fieldset>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -99,3 +99,45 @@
 }
 @media(max-width:419px){ .bd-stat-grid { grid-template-columns:1fr; } }
 @media(forced-colors:active){ .dark .bd-admin > main h1 { color:CanvasText; } }
+
+.bd-admin.course-editor {
+  width: min(42rem, calc(100vw - 24px));
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: hsl(var(--card));
+  border-radius: 20px;
+  border-color: hsl(var(--border));
+}
+.course-editor :is(input:not([type=file]), textarea, .course-upload) {
+  margin-top: 6px;
+  border-radius: 12px;
+  transition: border-color .15s;
+}
+.course-editor .course-upload {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px dashed hsl(var(--input));
+  background: hsl(var(--background));
+  cursor: pointer;
+}
+.course-editor .course-upload:hover { border-color: #6889ff; }
+.bd-admin .course-search:focus,
+.bd-admin.course-editor :is(input,textarea):focus,
+.bd-admin.course-editor .course-upload:focus-within {
+  border-color: #487aff;
+  outline: none;
+  box-shadow: none;
+}
+.bd-admin.course-editor button:focus-visible {
+  outline: 2px solid #487aff;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.bd-admin.course-editor button[type=submit] { background: var(--admin-blue); }
+@media(max-width: 640px) {
+  .bd-admin.course-editor { padding: 18px; }
+}
