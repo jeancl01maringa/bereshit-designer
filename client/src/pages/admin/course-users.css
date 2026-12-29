@@ -7,13 +7,13 @@
 .cu-head h2 span,.cu-index,.cu-avatar{font-weight:500;color:var(--blue);background:var(--tint);border-radius:40px}
 .cu-head h2 span{font-size:12px;padding:4px 9px;vertical-align:middle}
 .cu-head .ce-search{width:min(100%,285px);order:0}
-.cu-columns,.ce .cu-row{display:grid;grid-template-columns:minmax(0,1.5fr) 108px minmax(0,1fr) minmax(0,1.1fr) 86px 18px;align-items:center;gap:16px;padding:12px 20px}
+.cu-columns,.ce .cu .cu-row{display:grid;grid-template-columns:minmax(0,1.5fr) 108px minmax(0,1fr) minmax(0,1.1fr) 86px 18px;align-items:center;gap:16px;padding:12px 20px}
 .cu-labels,.cu-muted,.cu-latest,.cu-note,.cu-message,.cu-stats,.cu-pages,.cu-title>span{color:var(--sub);font-size:12px}
 .cu-member,.cu-message{background:hsl(var(--card));border:var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
 .cu-message{padding:22px}
-.ce .cu-row{text-align:left;width:100%;min-height:82px;padding-block:16px}
-.ce .cu-row:is(:hover,[aria-expanded=true]){background:var(--fill);color:inherit}
-.ce .cu-row:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:16px}
+.ce .cu .cu-row{text-align:left;width:100%;min-height:82px;padding-block:16px}
+.ce .cu .cu-row:is(:hover,[aria-expanded=true]){background:var(--fill);color:inherit}
+.ce .cu .cu-row:focus-visible{outline:2px solid var(--blue);outline-offset:-3px;border-radius:16px}
 .cu-row>svg,.cu-details summary>svg{color:var(--sub);transition:transform .15s}
 .cu-row[aria-expanded=true]>svg,.cu-details details[open] summary>svg{transform:rotate(180deg);color:var(--blue)}
 .cu strong{font-weight:550}
@@ -46,7 +46,7 @@
 .cu-pages{justify-content:center;margin:16px 0}
 @container(max-width:850px){
   .cu-labels{display:none}
-  .ce .cu-row{grid-template-columns:1fr auto 18px;gap:14px 10px;padding:16px}
+  .ce .cu .cu-row{grid-template-columns:minmax(0,1fr) auto 18px;gap:14px 10px;padding:16px}
   .cu-row>svg{grid-area:1/3}
   .cu-progress{grid-column:1/-1}
   .cu-latest{grid-column:1}
@@ -65,6 +65,7 @@
   .cu-details summary,.cu-lesson{padding:12px}
   .cu-person{grid-column:1/3}
   .cu-access{grid-column:1/-1}
+  .cu-average{min-width:78px}
   .cu-stats{display:grid;gap:6px}
   .cu-stats strong{float:right}
 }
