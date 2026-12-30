@@ -83,7 +83,7 @@ header a[href="/planos"][aria-current] { color:#ffb229; }
     }
   
 body{background:#050507;color:#f3f4f8;font-family:Inter,sans-serif}section{scroll-margin-top:90px}dialog::backdrop{background:#050507db}dialog{background:#111216;color:white;border-radius:16px;padding:16px;max-width:min(94vw,520px)}dialog img{max-height:74vh;object-fit:contain;margin:auto} dialog button{padding:8px 16px} @media(max-width:415px){header>div:first-child{padding-inline:12px;gap:6px}header a[href="#inicio"] span.font-headline{font-size:15px}header [data-component-id="button-primary"]{padding-inline:14px}}
-.category-card[aria-pressed=true]{outline:2px solid #6889ff}.poster-card:focus-within>div{opacity:1}
+.poster-card:focus-within>div{opacity:1}
 
 /* Navegação ocupa a janela. O catálogo mantém a grade do Stitch. */
 #arte { max-width: 72rem; }
