@@ -1936,6 +1936,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // API endpoints for admin panel - Posts
+  // Administrative previews include unpublished variants, scoped to the requested post.
+  app.get('/api/admin/posts/:id/preview', async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647) return res.sendStatus(400);
+    try {
+      const { rows } = await pool.query(`
+        SELECT p.id, p.title, p.image_url AS "imageUrl", p.formato, p.group_id AS "groupId",
+          p.canva_url AS "canvaUrl", p.license_type AS "licenseType",
+          coalesce(nullif(p.license_type, '') = 'premium', p.is_pro, false) AS "isPro",
+          p.status, p.is_visible AS "isVisible", c.name AS "categoryName",
+          p.user_id AS "userId", p.author_name AS "authorName",
+          (SELECT count(*)::int FROM post_likes l WHERE l.post_id=p.id) AS "likeCount",
+          (SELECT count(*)::int FROM posts a WHERE a.status='aprovado' AND a.is_visible IS NOT FALSE
+             AND a.author_name IS NOT DISTINCT FROM p.author_name) AS "authorCount"
+        FROM posts target
+        JOIN posts p ON p.id=target.id OR p.group_id=nullif(target.group_id,'')
+        LEFT JOIN categories c ON c.id=p.category_id
+        WHERE target.id=$1
+        ORDER BY (p.id=$1) DESC, p.id
+      `, [id]);
+      if (!rows.length) return res.sendStatus(404);
+      res.json(rows);
+    } catch {
+      res.status(503).json({message:'Não foi possível carregar a prévia.'});
+    }
+  });
+
   // Endpoint otimizado para preview rápido de posts
   app.get('/api/posts/preview/:id', async (req, res) => {
     try {

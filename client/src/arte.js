@@ -7,6 +7,7 @@ const q = selector => document.querySelector(selector)
 const set = (selector, value) => { q(selector).textContent = value }
 mountCatalogPage(detail)
 const back = q('#arte a')
+let adminPreview = false
 if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
   back.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -16,7 +17,7 @@ if (document.referrer && new URL(document.referrer).origin === location.origin &
 }
 const premium = p => p.isPro || p.licenseType === 'premium'
 const format = p => (p.formato || 'Cartaz').toUpperCase()
-const url = p => '/artes/'+p.id+'-'+p.title.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+const url = p => adminPreview ? '/preview/'+p.id : '/artes/'+p.id+'-'+p.title.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
 q('#action-share-btn').onclick = async () => {
   try {
     if (navigator.share) return await navigator.share({title:document.title,url:location.href})
@@ -89,6 +90,19 @@ function variants(p, posts) {
   })
 }
 function render(p,posts) {
+  if(adminPreview){
+    back.href='/admin/postagens'
+    const label=document.createElement('span')
+    label.className='text-muted-gray text-label-sm'
+    const status = {rascunho:'Rascunho',aprovado:'Aprovado',rejeitado:'Rejeitado'}
+    label.textContent='Prévia administrativa · '+(status[p.status] || p.status)+(p.isVisible===false?' · Oculta':'')
+    back.after(label)
+    if(p.status!=='aprovado' || p.isVisible===false){
+      const share=q('#action-share-btn')
+      share.hidden=true
+      share.parentElement.style.gridTemplateColumns='repeat(2,minmax(0,1fr))'
+    }
+  }
   const img=q('#artwork-preview-img')
   img.alt=p.title
   img.fetchPriority='high'
@@ -101,7 +115,7 @@ function render(p,posts) {
   set('#spec-likes-count',p.likeCount ?? 0)
   const author=p.authorName || 'Bereshit Designer'
   set('#artist',author)
-  const count=posts.filter(x=>(x.authorName || 'Bereshit Designer')===author).length
+  const count=p.authorCount ?? posts.filter(x=>(x.authorName || 'Bereshit Designer')===author).length
   set('#artist-count',count+(count===1?' arte postada':' artes postadas'))
   if(!premium(p)){
     q('#arte [title="Modelo Pro"]').hidden=true
@@ -165,6 +179,19 @@ function render(p,posts) {
 async function load() {
   const key=decodeURIComponent(location.pathname.split('/')[2])
   const id=/^(\d+)(?:-|$)/.exec(key)?.[1]
+  if(location.pathname.startsWith('/preview/') && id){
+    const preview=await fetch('/api/admin/posts/'+id+'/preview',{cache:'no-store'})
+    if(preview.ok){
+      const posts=await preview.json()
+      const post=posts.find(item=>String(item.id)===id)
+      if(!post)return set('#loading','Esta postagem não foi encontrada.')
+      adminPreview=true
+      return render(post,posts)
+    }
+    if(preview.status===404)return set('#loading','Esta postagem não foi encontrada.')
+    // Visitors can still open approved posts via previously shared preview links.
+    if(preview.status!==401 && preview.status!==403)throw Error('Prévia indisponível')
+  }
   const response=await fetch('/api/posts/visible')
   if(!response.ok)throw Error('Catálogo indisponível')
   const posts=await response.json()
