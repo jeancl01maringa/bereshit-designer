@@ -104,7 +104,7 @@ export default function PostagensPage() {
   });
 
   // Buscar formatos para os filtros
-  const { data: formats = [] } = useQuery({
+  const { data: formats = [] } = useQuery<Array<{id: number; name: string}>>({
     queryKey: ['/api/admin/post-formats'],
     queryFn: async () => {
       try {
@@ -294,25 +294,23 @@ export default function PostagensPage() {
   // Mutação para atualizar o status de várias postagens
   const updateStatusMutation = useMutation({
     mutationFn: async ({ ids, status }: { ids: number[], status: 'aprovado' | 'rascunho' | 'rejeitado' }) => {
-      const response = await apiRequest('PATCH', '/api/admin/posts/status', { ids, status });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Erro ao atualizar status');
+      const response = await apiRequest('PUT', '/api/admin/posts/status/batch', { ids, status });
+      const result = await response.json();
+      if (result.status !== status || !ids.every(id => result.ids.includes(id))) {
+        throw new Error("Não foi possível confirmar a atualização.");
       }
-      return { ids, status };
+      return result;
     },
     onSuccess: () => {
-      toast({
-        title: "Status atualizado",
-        description: "O status das postagens foi atualizado com sucesso.",
-      });
+      toast({ title: "Status atualizado", description: "As postagens selecionadas foram atualizadas." });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/posts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts/visible'] });
       setSelectedPosts([]);
     },
-    onError: (error: Error) => {
+    onError: () => {
       toast({
-        title: "Erro ao atualizar status",
-        description: error.message,
+        title: "Não foi possível alterar o status",
+        description: "Atualize a lista e tente novamente.",
         variant: "destructive",
       });
     },
@@ -412,35 +410,21 @@ export default function PostagensPage() {
 
   // Manipulador para edição de postagem
   const handleEditPost = async (post: Post) => {
-    // Se o post tem groupId, carregar todos os posts do grupo
-    if (post.groupId) {
-      try {
-        // Buscar todos os posts do mesmo grupo
-        const response = await apiRequest('GET', `/api/admin/posts?groupId=${post.groupId}`);
-        if (response.ok) {
-          const groupPosts = await response.json();
-          console.log("Carregando grupo para edição:", post.groupId, "com", groupPosts.length, "posts");
-          
-          // Definir o post principal e os posts do grupo
-          setEditingPost(post);
-          setGroupPosts(groupPosts);
-        } else {
-          console.warn("Erro ao buscar posts do grupo, editando post individual");
-          setEditingPost(post);
-          setGroupPosts([]);
-        }
-      } catch (error) {
-        console.error("Erro ao carregar posts do grupo:", error);
-        setEditingPost(post);
-        setGroupPosts([]);
-      }
-    } else {
-      // Post individual
-      setEditingPost(post);
-      setGroupPosts([]);
+    try {
+      const response = await apiRequest("GET", `/api/admin/posts/${post.id}/editor`);
+      const rows: Post[] = await response.json();
+      const current = rows.find(row => row.id === post.id);
+      if (!current) throw new Error();
+      setEditingPost(current);
+      setGroupPosts(rows);
+      setIsFormOpen(true);
+    } catch {
+      toast({
+        title: "Não foi possível abrir a postagem",
+        description: "Atualize a lista para carregar todos os formatos vinculados.",
+        variant: "destructive",
+      });
     }
-    
-    setIsFormOpen(true);
   };
 
   // Manipulador para exclusão de postagem
@@ -724,6 +708,7 @@ export default function PostagensPage() {
               <Button 
                 onClick={() => {
                   setEditingPost(null);
+                  setGroupPosts([]);
                   setIsFormOpen(true);
                 }}
                 style={{ backgroundColor: "#1f4ed8" }}

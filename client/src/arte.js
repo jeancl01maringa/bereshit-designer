@@ -121,7 +121,7 @@ function render(p,posts) {
     q('#arte [title="Modelo Pro"]').hidden=true
     q('[data-component-id="badge-premium"]').textContent='Grátis'
   }
-  const canva = /^https:\/\/(www\.)?canva\.com\//i.test(p.canvaUrl || '')
+  const canva = p.hasCanva || /^https:\/\/(www\.)?canva\.com\//i.test(p.canvaUrl || '')
   const type=canva?'Canva':(/\.(png|webp|jpg|jpeg)(?:\?|$)/i.exec(p.imageUrl)?.[1]?.toUpperCase() || 'Imagem')
   set('#spec-type',type)
   set('#detail-category',p.categoryName || format(p))
@@ -139,7 +139,7 @@ function render(p,posts) {
     action.disabled=premium(p) && user===undefined
     action.lastElementChild.textContent=baseLabel
     action.firstElementChild.textContent=baseIcon
-    const offer = premium(p) && user !== undefined && !isPro(user) && !user?.isAdmin
+    const offer = premium(p) && user !== undefined && (p.hasCanva || (!isPro(user) && !user?.isAdmin))
     q('#premium-notice').hidden = !offer
     action.style.background = offer ? 'linear-gradient(90deg, #FFE066 0%, #F5A623 50%, #D96B08 100%)' : ''
     action.style.color = offer ? '#211608' : ''

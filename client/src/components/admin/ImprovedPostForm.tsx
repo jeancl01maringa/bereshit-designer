@@ -65,6 +65,7 @@ interface DbFileFormat {
 type PostFormat = string;
 
 interface FormatFile {
+  postId?: number;
   imageFile: File | null;
   imagePreview: string | null;
   links: Array<{ provider: string; url: string; id: string }>;
@@ -83,11 +84,39 @@ interface PostFormData {
   isVisible: boolean; // Controla a visibilidade da postagem no feed
 }
 
-export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = false }: PostFormProps) {
+function linksForPost(post: Post): FormatFile["links"] {
+  let links: FormatFile["links"] = [];
+  for (const raw of [post.formatoData, post.formatData]) {
+    if (!raw) continue;
+    try {
+      const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+      const item = Array.isArray(data)
+        ? data.find(entry => (entry.formato || entry.type)?.toLowerCase() === post.formato?.toLowerCase())
+        : data;
+      if (!Array.isArray(item?.links)) continue;
+      for (const link of item.links) {
+        if (typeof link?.url === "string" && link.url.trim() && typeof link.provider === "string") {
+          links.push({ id: String(link.id || nanoid()), provider: link.provider, url: link.url });
+        }
+      }
+      break;
+    } catch {
+      // Posts antigos podem ter apenas a coluna canvaUrl.
+    }
+  }
+  if (post.canvaUrl) {
+    const canva = links.find(link => link.provider.toLowerCase() === "canva");
+    if (canva) canva.url = post.canvaUrl;
+    else links.push({ id: nanoid(), provider: "canva", url: post.canvaUrl });
+  }
+  return links;
+}
+
+export function ImprovedPostForm({ open, onOpenChange, initialData, groupPosts, isEdit = false }: PostFormProps) {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [activeTab, setActiveTab] = useState<string>("feed");
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
   
   // Definir o formato padrão para arquivos
   const defaultFormatFile: FormatFile = {
@@ -148,18 +177,6 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
     }
   });
 
-  // Buscar posts do mesmo grupo quando estiver editando
-  const { data: relatedGroupPosts = [] } = useQuery<Post[]>({
-    queryKey: ["/api/admin/posts/related", initialData?.groupId],
-    queryFn: async () => {
-      if (!initialData?.groupId) return [];
-      const res = await fetch(`/api/admin/posts/related/${initialData.groupId}`);
-      if (!res.ok) throw new Error("Falha ao buscar posts do grupo");
-      return res.json();
-    },
-    enabled: isEdit && !!initialData?.groupId
-  });
-  
   // Criar objeto formatFiles inicial com todos os formatos disponíveis
   const createDefaultFormatFiles = () => {
     const defaultFiles: Record<string, FormatFile> = {};
@@ -188,175 +205,43 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
     return defaultFiles;
   };
 
-  // Função para carregar dados de formatData quando disponível
-  const loadFormatDataFromPosts = (posts: Post[]) => {
-    const formatFiles = createDefaultFormatFiles();
-    const allFormats: PostFormat[] = [];
-
-    // Processar cada post do grupo para extrair format data - CADA POST = UM FORMATO ESPECÍFICO
-    posts.forEach(post => {
-      console.log("EDIT MODE DEBUG: Post", post.id, {
-        formato: post.formato,
-        imageUrl: post.imageUrl,
-        canvaUrl: post.canvaUrl,
-        formatData: post.formatData
-      });
-      
-      // LÓGICA PRINCIPAL: Cada post representa UM formato específico com sua própria imagem
-      if (post.formato) {
-        const formatName = post.formato as PostFormat;
-        
-        if (!allFormats.includes(formatName)) {
-          allFormats.push(formatName);
-        }
-        
-        // CARREGAR DADOS ESPECÍFICOS DESTE FORMATO - SEM SOBRESCREVER
-        if (formatFiles[formatName]) {
-          formatFiles[formatName] = {
-            imageFile: null,
-            imagePreview: post.imageUrl || null, // IMAGEM ESPECÍFICA DESTE POST/FORMATO
-            links: post.canvaUrl ? [{ 
-              id: nanoid(),
-              provider: 'canva', 
-              url: post.canvaUrl
-            }] : []
-          };
-          console.log("EDIT MODE: Formato", formatName, "configurado:", {
-            imageUrl: post.imageUrl,
-            hasLinks: post.canvaUrl ? 1 : 0,
-            canvaUrl: post.canvaUrl
-          });
-        }
-      }
-    });
-
-    console.log("EDIT MODE: Processamento concluído. Formatos:", allFormats, "cada um com sua imagem específica");
-    return { formatFiles, allFormats };
-  };
-
-  // Effect para carregar dados quando o diálogo abre - SÓ executa quando open muda
+  // O painel entrega um único retrato do grupo, com o formato clicado em primeiro lugar.
   useEffect(() => {
     if (!open) return;
-    
+    setStep(1);
     if (isEdit && initialData) {
-      console.log("EDIT MODE: Carregando dados da postagem", initialData.id);
-      
-      // Criar formatFiles com imagem existente para todos os formatos
-      let formatFiles = createDefaultFormatFiles();
-      let allFormats: PostFormat[] = [];
-      
-      // Se tem grupo, carregar dados de todos os posts do grupo
-      if (initialData.groupId && relatedGroupPosts.length > 0) {
-        console.log("EDIT MODE: Carregando dados do grupo", initialData.groupId, "com", relatedGroupPosts.length, "posts");
-        
-        const { formatFiles: groupFormatFiles, allFormats: groupFormats } = loadFormatDataFromPosts(relatedGroupPosts);
-        formatFiles = groupFormatFiles;
-        allFormats = groupFormats;
-        
-        console.log("EDIT MODE: Formatos carregados do grupo:", allFormats);
-        console.log("EDIT MODE: FormatFiles do grupo:", Object.keys(formatFiles).filter(key => formatFiles[key].imagePreview));
-      } else {
-        // Fallback para post individual
-        allFormats = (initialData.formats as PostFormat[]) || [];
-        
-        // Se não há formatos no post, tentar extrair do campo formato
-        if (allFormats.length === 0 && initialData.formato) {
-          allFormats = [initialData.formato as PostFormat];
-          console.log("EDIT MODE: Formato extraído do campo formato:", initialData.formato);
-        }
-        
-        // Se ainda não há formatos, usar "feed" como padrão
-        if (allFormats.length === 0) {
-          allFormats = ["feed"];
-          console.log("EDIT MODE: Usando formato padrão 'feed'");
-        }
-        
-        // Para post individual, usar apenas sua própria imagem e link
-        if (initialData.imageUrl && initialData.formato) {
-          const singleFormat = initialData.formato as PostFormat;
-          if (formatFiles[singleFormat]) {
-            formatFiles[singleFormat].imagePreview = initialData.imageUrl;
-            formatFiles[singleFormat].links = initialData.canvaUrl ? [{
-              id: nanoid(),
-              provider: 'canva',
-              url: initialData.canvaUrl
-            }] : [];
-            console.log("EDIT MODE: Post individual - imagem e link para:", singleFormat, initialData.imageUrl, initialData.canvaUrl);
-          }
-        }
-      }
-
-      console.log("EDIT MODE: Categoria do initialData:", initialData.categoryId);
-      
-      const newFormData = {
-        title: initialData.title || "",
-        categoryId: initialData.categoryId || null,
-        status: (initialData.status as 'aprovado' | 'rascunho' | 'rejeitado') || "aprovado",
-        description: initialData.description || null,
-        licenseType: (initialData.licenseType as 'premium' | 'free') || "premium",
-        formats: allFormats,
-        formatFiles: formatFiles,
-        uniqueCode: initialData.uniqueCode || nanoid(),
-        groupId: initialData.groupId || nanoid(),
-        isVisible: initialData.isVisible !== undefined ? initialData.isVisible : true
-      };
-      
-      console.log("EDIT MODE: Definindo form data:", newFormData);
-      setFormData(newFormData);
-      
-      // Definir aba ativa para o primeiro formato se houver
-      if (allFormats.length > 0) {
-        setActiveTab(allFormats[0]);
-        console.log("EDIT MODE: Aba ativa definida para:", allFormats[0]);
-      }
-    } else if (!isEdit && open) {
-      // SÓ reseta quando abre para novo post
-      console.log("NEW POST MODE: Resetando formulário");
-      const newUniquePostId = nanoid();
-      
-      setFormData({
-        title: "",
-        categoryId: null,
-        status: "aprovado",
-        description: null,
-        licenseType: "premium",
-        formats: [],
-        formatFiles: createDefaultFormatFiles(),
-        uniqueCode: newUniquePostId,
-        groupId: nanoid(),
-        isVisible: true
+      const rows = groupPosts?.length ? groupPosts : [initialData];
+      const formatFiles: PostFormData["formatFiles"] = {};
+      const formats = rows.map(post => {
+        const format = post.formato || "Feed";
+        formatFiles[format] = {
+          postId: post.id,
+          imageFile: null,
+          imagePreview: post.imageUrl || null,
+          links: linksForPost(post)
+        };
+        return format;
       });
-      
-      setStep(1);
+      setFormData({
+        title: initialData.title || "",
+        categoryId: initialData.categoryId ?? null,
+        description: initialData.description ?? null,
+        licenseType: initialData.licenseType || (initialData.isPro ? "premium" : "free"),
+        status: initialData.status === "rejeitado" ? "rejeitado" : "aprovado",
+        formats, formatFiles,
+        uniqueCode: initialData.uniqueCode || nanoid(),
+        groupId: initialData.groupId || undefined,
+        isVisible: initialData.isVisible !== false
+      });
+      setActiveTab(formats[0]);
+    } else {
+      setFormData({
+        title: "", categoryId: null, status: "aprovado", description: null, licenseType: "premium",
+        formats: [], formatFiles: createDefaultFormatFiles(), uniqueCode: nanoid(), groupId: nanoid(), isVisible: true
+      });
       setActiveTab("feed");
-      setHasUnsavedChanges(false);
     }
-  }, [open, isEdit, initialData?.id]); // Removidas dependências que causavam re-render
-  
-  // Rastrear mudanças REAIS no formulário comparando com dados iniciais
-  useEffect(() => {
-    if (!isEdit || !initialData) {
-      // Para novos posts, qualquer conteúdo conta como mudança
-      const hasContent = formData.title.trim() !== "" || formData.categoryId !== null;
-      if (hasContent !== hasUnsavedChanges) {
-        setHasUnsavedChanges(hasContent);
-      }
-      return;
-    }
-
-    // Para edição, comparar com dados originais para detectar mudanças REAIS
-    const hasRealChanges = 
-      formData.title !== (initialData.title || "") ||
-      formData.categoryId !== (initialData.categoryId || null) ||
-      formData.description !== (initialData.description || "") ||
-      formData.licenseType !== (initialData.licenseType || "premium");
-    
-    if (hasRealChanges !== hasUnsavedChanges) {
-      setHasUnsavedChanges(hasRealChanges);
-    }
-  }, [formData.title, formData.categoryId, formData.description, formData.licenseType, hasUnsavedChanges, isEdit, initialData]);
-
-  // Tags removidas - SEO baseado apenas no título
+  }, [open, isEdit, initialData, groupPosts]);
 
   // Criar nova postagem
   const createPostMutation = useMutation({
@@ -390,77 +275,33 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
     },
   });
 
-  // Atualizar postagem existente
   const updatePostMutation = useMutation({
-    mutationFn: async (postData: any) => {
-      if (!initialData?.id) throw new Error("ID da postagem é necessário para atualização");
-      
-      console.log("UPDATE MUTATION: Sending data to API:", {
-        id: initialData.id,
-        url: `/api/admin/posts/${initialData.id}`,
-        dataKeys: Object.keys(postData),
-        hasFormatos: !!postData.formatos,
-        formatosLength: postData.formatos?.length || 0
-      });
-      
-      try {
-        const res = await apiRequest("PATCH", `/api/admin/posts/${initialData.id}`, postData);
-        
-        if (!res.ok) {
-          const errorText = await res.text();
-          console.error("UPDATE MUTATION: API Error Response:", {
-            status: res.status,
-            statusText: res.statusText,
-            errorText
-          });
-          throw new Error(`Erro na API: ${res.status} - ${errorText}`);
-        }
-        
-        const result = await res.json();
-        console.log("UPDATE MUTATION: Success response:", result);
-        return result;
-      } catch (apiError) {
-        console.error("UPDATE MUTATION: Request failed:", apiError);
-        throw apiError;
-      }
+    mutationFn: async (postData: { formatos: unknown[], status: PostFormData["status"] }) => {
+      if (!initialData?.id) throw new Error();
+      const response = await apiRequest("PATCH", `/api/admin/posts/${initialData.id}`, postData);
+      const result = await response.json();
+      if (result.ids?.length !== postData.formatos.length || result.status !== postData.status) throw new Error();
+      return result;
     },
-    onSuccess: (result) => {
-      console.log("UPDATE MUTATION: onSuccess called with:", result);
+    onSuccess: result => {
       toast({
-        title: "Sucesso!",
-        description: "Postagem atualizada com sucesso.",
-        variant: "default",
+        title: result.status === "rascunho" ? "Rascunho salvo" : "Postagem atualizada",
+        description: result.status === "aprovado" && formData.isVisible
+          ? "Publicação concluída com todos os formatos." : "Alterações salvas."
       });
-      
-      // Invalidar caches específicos para atualizar todas as visualizações
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/posts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      
-      // Invalidar cache específico da página de detalhes
-      if (result?.id) {
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/posts", result.id] });
+      for (const key of ["/api/admin/posts", "/api/posts", "/api/posts/visible"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
       }
-      
-      // Invalidar cache por uniqueCode se disponível
-      if (result?.uniqueCode) {
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/posts", undefined, result.uniqueCode] });
-      }
-      
-      // Invalidar cache de posts relacionados se houver groupId
-      if (result?.groupId) {
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/posts/related", result.groupId] });
-      }
-      
       onOpenChange(false);
     },
-    onError: (error: any) => {
-      console.error("UPDATE MUTATION: onError called with:", error);
+    onError: (error: Error) => {
       toast({
-        title: "Erro ao atualizar postagem",
-        description: error.message || "Erro desconhecido",
+        title: "Não foi possível atualizar a postagem",
+        description: error.message.startsWith("409") ? "Os formatos mudaram. Reabra a postagem para conferir." :
+          "Confira as imagens e os links de cada formato e tente novamente.",
         variant: "destructive",
       });
-    },
+    }
   });
 
   // Manipuladores de formulário
@@ -485,6 +326,10 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
   };
 
   const handleFormatToggle = (format: PostFormat) => {
+    if (formData.formatFiles[format]?.postId) {
+      toast({ title: "Formato já vinculado", description: "Use a lista de postagens para remover um formato existente." });
+      return;
+    }
     setFormData(prev => {
       // Verificar se o formato já está selecionado
       const isSelected = prev.formats.includes(format);
@@ -785,13 +630,8 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
         isVisible: formData.isVisible
       };
       
-      // Salvar no servidor como rascunho
-      if (isEdit && initialData?.id) {
-        await updatePostMutation.mutateAsync(post);
-      } else {
-        await createPostMutation.mutateAsync(post);
-      }
-      
+      await createPostMutation.mutateAsync(post);
+
       toast({
         title: "Rascunho salvo",
         description: "Sua postagem foi salva como rascunho automaticamente.",
@@ -805,32 +645,11 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
     }
   };
 
-  // Manipulador para fechar o modal
   const handleDialogChange = async (open: boolean) => {
-    // Se estiver fechando o modal e tiver mudanças não salvas REAIS
-    if (!open && hasUnsavedChanges && isEdit && initialData) {
-      // Para edição: só salvar como rascunho se houve mudanças reais nos dados
-      const hasRealChanges = 
-        formData.title !== (initialData.title || "") ||
-        formData.categoryId !== (initialData.categoryId || null) ||
-        formData.description !== (initialData.description || "") ||
-        formData.licenseType !== (initialData.licenseType || "premium");
-      
-      if (hasRealChanges && formData.title.trim() !== "" && formData.categoryId !== null) {
-        console.log("AUTO-SAVE: Detectadas mudanças reais, salvando como rascunho");
-        await validateAndSaveAsDraft();
-      } else {
-        console.log("AUTO-SAVE: Nenhuma mudança real detectada, não salvando");
-      }
-    } else if (!open && hasUnsavedChanges && !isEdit) {
-      // Para novos posts: salvar como rascunho se há conteúdo
-      if (formData.title.trim() !== "" && formData.categoryId !== null) {
-        console.log("AUTO-SAVE: Novo post com conteúdo, salvando como rascunho");
-        await validateAndSaveAsDraft();
-      }
+    if (updatePostMutation.isPending || createPostMutation.isPending) return;
+    if (!open && !isEdit && formData.title.trim() && formData.categoryId !== null) {
+      await validateAndSaveAsDraft();
     }
-    
-    // Chamar o manipulador original
     onOpenChange(open);
   };
 
@@ -871,6 +690,7 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
         }
         
         return {
+          postId: formatFile.postId,
           formato: format,
           imageUrl: formatImageUrl, // Usar a imagem específica deste formato
           canvaUrl: canvaLink?.url || "",
@@ -891,50 +711,12 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
         formatos: formatos // Enviar array de formatos para criação de múltiplos posts
       };
       
-      // uniqueCode será gerado automaticamente no servidor para novos posts
-      
-      // Enviar para o servidor
-      if (isEdit && initialData?.id) {
-        // No modo de edição, enviar dados completos para o endpoint PATCH
-        console.log("EDIT MODE: Enviando dados completos para atualização:", post);
-        
-        // Para edição, usar os mesmos dados já preparados
-        const editData = {
-          ...post,
-          // Garantir que a imageUrl principal seja atualizada
-          imageUrl: mainImageUrl
-        };
-        
-        console.log("EDIT MODE: Dados serializados para API:", editData);
-        await updatePostMutation.mutateAsync(editData);
-      } else {
-        await createPostMutation.mutateAsync(post);
-      }
-      
-      // Fechar modal em caso de sucesso
-      onOpenChange(false);
-      
-      // Feedback de sucesso
-      toast({
-        title: "Sucesso!",
-        description: isEdit ? "Postagem atualizada com sucesso" : "Postagem criada com sucesso",
-      });
-      
+      if (isEdit) updatePostMutation.mutate(post);
+      else createPostMutation.mutate(post);
     } catch (error) {
-      console.error("Erro ao enviar o formulário:", error);
-      console.error("Detalhes do erro:", {
-        message: (error as any)?.message,
-        stack: (error as any)?.stack,
-        formData: formData,
-        isEdit,
-        initialData: initialData?.id
-      });
-      
-      const errorMessage = (error as any)?.message || "Não foi possível salvar a postagem. Tente novamente.";
-      
       toast({
-        title: "Erro ao salvar",
-        description: errorMessage,
+        title: "Confira os formatos",
+        description: error instanceof Error ? error.message : "Confira a imagem de cada formato.",
         variant: "destructive",
       });
     }
@@ -1086,6 +868,11 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                 {/* Status */}
                 <div className="space-y-2">
                   <Label htmlFor="status">Status</Label>
+                  {isEdit && initialData?.status === "rascunho" && formData.status === "aprovado" && (
+                    <p className="text-xs text-muted-foreground">
+                      Ao confirmar, todos os formatos serão aprovados. Para manter o rascunho, selecione Rascunho.
+                    </p>
+                  )}
                   <Select
                     value={formData.status}
                     onValueChange={(value) => handleSelectChange("status", value as 'aprovado' | 'rascunho' | 'rejeitado')}
@@ -1572,7 +1359,9 @@ export function ImprovedPostForm({ open, onOpenChange, initialData, isEdit = fal
                 {createPostMutation.isPending || updatePostMutation.isPending ? (
                   "Salvando..."
                 ) : (
-                  isEdit ? "Atualizar Postagem" : "Publicar Postagem"
+                  formData.status === "rascunho" ? "Salvar rascunho" :
+                  isEdit && initialData?.status === "rascunho" && formData.status === "aprovado" && formData.isVisible
+                    ? "Atualizar e publicar" : isEdit ? "Atualizar Postagem" : "Publicar Postagem"
                 )}
               </Button>
             </div>

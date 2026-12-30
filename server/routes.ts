@@ -1,3 +1,4 @@
+import { changePostStatus, savePostFormats } from './post-editor';
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
@@ -989,8 +990,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public API endpoint for visible posts (for the feed)
   app.get('/api/posts/visible', async (req, res) => {
     try {
+      res.set('Cache-Control', 'private, no-store');
       const posts = await storage.getVisiblePosts();
-      res.json(posts);
+      const entitled = req.isAuthenticated() && hasCourseSubscription(req.user);
+      res.json(posts.map(post => {
+        if (entitled || (!post.isPro && post.licenseType !== 'premium')) return post;
+        const { canvaUrl, formatoData, formatData, formats, ...preview } = post;
+        return { ...preview, hasCanva: /^https:\/\/(www\.)?canva\.com\//i.test(canvaUrl || '') };
+      }));
     } catch (error) {
       console.error('Error fetching visible posts:', error);
       res.status(500).json({ message: 'Error fetching visible posts' });
@@ -1937,13 +1944,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // API endpoints for admin panel - Posts
   // Administrative previews include unpublished variants, scoped to the requested post.
-  app.get('/api/admin/posts/:id/preview', async (req, res) => {
+  app.get(['/api/admin/posts/:id/preview', '/api/admin/posts/:id/editor'], async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1 || id > 2147483647) return res.sendStatus(400);
     try {
       const { rows } = await pool.query(`
         SELECT p.id, p.title, p.image_url AS "imageUrl", p.formato, p.group_id AS "groupId",
+          p.category_id AS "categoryId", p.description, p.unique_code AS "uniqueCode",
+          p.formato_data AS "formatoData", p.format_data AS "formatData",
           p.canva_url AS "canvaUrl", p.license_type AS "licenseType",
           coalesce(nullif(p.license_type, '') = 'premium', p.is_pro, false) AS "isPro",
           p.status, p.is_visible AS "isVisible", c.name AS "categoryName",
@@ -2361,11 +2370,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Endpoint PATCH para atualizações completas de posts (edit mode)
-  app.patch('/api/admin/posts/:id', async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      console.log(`PATCH /api/admin/posts/${id} - Dados:`, req.body);
+  app.patch('/api/admin/posts/status', changePostStatus);
+  app.put('/api/admin/posts/status/batch', changePostStatus);
 
+  app.patch('/api/admin/posts/:id', async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647) return res.sendStatus(400);
+    if (req.body?.formatos !== undefined) return savePostFormats(req, res, next);
+    try {
       // Extrair todos os campos que podem ser atualizados
       const {
         title,
@@ -2436,77 +2448,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Atualizando uniqueCode para: ${uniqueCode}`);
       }
 
-      // Se há formatos múltiplos, atualizar todos os posts do grupo
-      if (formatos && Array.isArray(formatos) && formatos.length > 0 && groupId) {
-        console.log(`Atualizando grupo de ${formatos.length} formatos`);
-
-        try {
-          const relatedPosts = await storage.getPostsByGroupId(groupId);
-          console.log(`Encontrados ${relatedPosts.length} posts no grupo ${groupId}`);
-
-          const updatedPosts = [];
-
-          for (const formato of formatos) {
-            try {
-              // Encontrar o post correspondente a este formato
-              const existingPost = relatedPosts.find(p => p.formato === formato.formato);
-
-              if (existingPost) {
-                // Criar uma cópia dos dados de atualização sem o uniqueCode
-                const { uniqueCode, ...baseUpdateData } = updateData;
-
-                // Preparar dados específicos para este formato, preservando URLs válidas
-                let imageUrl = existingPost.imageUrl; // Manter URL existente por padrão
-
-                // Usar nova URL apenas se for válida (não blob)
-                if (formato.imageUrl && !formato.imageUrl.startsWith('blob:')) {
-                  imageUrl = formato.imageUrl;
-                } else if (formato.previewUrl && !formato.previewUrl.startsWith('blob:')) {
-                  imageUrl = formato.previewUrl;
-                }
-
-                const formatUpdateData = {
-                  ...baseUpdateData,
-                  imageUrl: imageUrl, // Usar URL validada
-                  canvaUrl: formato.canvaUrl || formato.editUrl || existingPost.canvaUrl, // Preservar link individual
-                  formatData: JSON.stringify(formato)
-                  // Não incluir uniqueCode para manter o código único de cada post
-                };
-
-                console.log(`Atualizando formato ${formato.formato} - URL imagem: ${imageUrl}`);
-
-                console.log(`Atualizando post ${existingPost.id} (${formato.formato})`);
-                const updatedPost = await storage.updatePost(existingPost.id, formatUpdateData);
-                updatedPosts.push(updatedPost);
-                console.log(`Post ${existingPost.id} atualizado com sucesso`);
-              } else {
-                console.warn(`Post não encontrado para formato ${formato.formato} no grupo ${groupId}`);
-              }
-            } catch (formatError) {
-              console.error(`Erro ao atualizar formato ${formato.formato}:`, formatError);
-              throw formatError;
-            }
-          }
-
-          console.log(`Grupo atualizado com sucesso: ${updatedPosts.length} posts`);
-
-          // Retornar o primeiro post atualizado para manter compatibilidade com o frontend
-          const mainPost = updatedPosts.find(p => p.id === id) || updatedPosts[0];
-          if (mainPost) {
-            res.json(mainPost);
-          } else {
-            throw new Error("Nenhum post foi atualizado com sucesso");
-          }
-        } catch (groupError) {
-          console.error("Erro ao atualizar grupo:", groupError);
-          throw groupError;
-        }
-      } else {
-        // Atualização de post único
-        console.log("Atualizando post único");
-        const post = await storage.updatePost(id, updateData);
-        res.json(post);
-      }
+      const post = await storage.updatePost(id, updateData);
+      res.json(post);
     } catch (error) {
       console.error('Error updating post:', error);
       res.status(500).json({ message: 'Error updating post' });
@@ -2534,26 +2477,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error deleting posts in batch:', error);
       res.status(500).json({ message: 'Error deleting posts' });
-    }
-  });
-
-  // Atualizar status de múltiplos posts
-  app.put('/api/admin/posts/status/batch', async (req, res) => {
-    try {
-      const { ids, status } = req.body;
-
-      if (!ids || !Array.isArray(ids) || ids.length === 0) {
-        return res.status(400).json({ message: 'Invalid post IDs' });
-      }
-
-      if (!['aprovado', 'rascunho', 'rejeitado'].includes(status)) {
-        return res.status(400).json({ message: 'Invalid status value' });
-      }
-
-      await storage.updatePostStatus(ids, status);
-      res.status(200).json({ message: 'Posts updated successfully' });
-    } catch (error) {
-      res.status(500).json({ message: 'Error updating posts status' });
     }
   });
 
