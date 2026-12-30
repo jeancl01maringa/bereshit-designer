@@ -113,9 +113,9 @@
             <div class="rounded-lg bg-dark-surface-container-high/55 p-gutter-md flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Formatos disponíveis</span>
-                <button id="toggle-formats-btn" type="button" aria-expanded="false" class="inline-flex items-center gap-gutter-xs text-bellator-glow hover:text-dark-primary font-label text-label-sm transition-colors duration-state-change">
+                <button id="toggle-formats-btn" type="button" aria-controls="format-alternatives" aria-expanded="false" class="inline-flex items-center gap-gutter-xs text-bellator-glow hover:text-dark-primary font-label text-label-sm transition-colors duration-state-change">
                   <span data-design-text-token="label-sm">2 opções</span>
-                  <span id="toggle-formats-chevron" class="material-symbols-outlined text-title-md transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+                  <svg class="format-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
                 </button>
               </div>
 
@@ -139,7 +139,7 @@
                   <span class="format-status-dot w-2 h-2 rounded-full bg-bellator-blue"></span>
                 </div>
               </button>
-
+              <div id="format-alternatives" class="flex flex-col gap-gutter-sm" hidden></div>
             </div>
 
             <!-- Primary Action: Editar no Canva -->

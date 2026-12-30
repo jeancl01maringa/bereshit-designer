@@ -29,14 +29,17 @@ q('#action-share-btn').onclick = async () => {
 }
 function variants(p, posts) {
   const items = [p,...posts.filter(x=>p.groupId && x.groupId===p.groupId && x.id!==p.id)]
-  const first = q('.format-option-btn')
+  const current = q('.format-option-btn')
   const dots = q('[role="tablist"]')
   const dot = dots.firstElementChild
   const toggle = q('#toggle-formats-btn')
   toggle.firstElementChild.textContent = items.length === 1 ? '1 opção' : items.length+' opções'
-  toggle.disabled = dots.hidden = q('#toggle-formats-chevron').hidden = items.length===1
-  const options = items.map((item,i)=>{
-    const button = first.cloneNode(true)
+  dots.hidden = items.length===1
+  const alternatives = q('#format-alternatives')
+  const panel = alternatives.parentElement
+  const template = current.cloneNode(true)
+  items.forEach((item,i)=>{
+    const button = i ? template.cloneNode(true) : current
     button.dataset.formatOption = format(item)
     button.querySelector('.text-label-lg').textContent = format(item)
     if (!premium(item)) button.querySelector('.rounded-full.bg-dark-surface-container-highest').textContent='Grátis'
@@ -52,24 +55,38 @@ function variants(p, posts) {
     indicator.dataset.slide = String(i)
     indicator.setAttribute('aria-selected',String(!i))
     if (i) {
-      button.hidden = true
       button.querySelector('.format-status-label').textContent='Selecionar'
       button.querySelector('.format-status-dot').hidden=true
       indicator.className='preview-dot w-2.5 h-2.5 rounded-full bg-dark-surface-container-highest hover:bg-muted-gray'
       button.onclick = indicator.onclick = () => location.replace(url(item))
-    } else button.disabled=true
+      alternatives.append(button)
+    }
     dots.append(indicator)
-    first.parentElement.append(button)
-    return button
   })
-  first.remove()
   dot.remove()
-  toggle.onclick=()=>{
-    const open=toggle.getAttribute('aria-expanded')!=='true'
-    toggle.setAttribute('aria-expanded',String(open))
-    q('#toggle-formats-chevron').style.transform=open?'rotate(180deg)':''
-    options.slice(1).forEach(button=>{button.hidden=!open})
+  if(items.length===1) {
+    const note=document.createElement('p')
+    note.className='text-label-sm text-dark-on-surface-variant'
+    note.textContent='Esta arte está disponível somente em '+format(p)+'.'
+    alternatives.append(note)
   }
+  current.querySelector('.format-status-dot').after(toggle.querySelector('.format-chevron').cloneNode(true))
+  current.setAttribute('aria-controls',alternatives.id)
+  function expand(open){
+    alternatives.hidden=!open
+    for(const trigger of [toggle,current]) trigger.setAttribute('aria-expanded',String(open))
+  }
+  expand(false)
+  toggle.onclick=current.onclick=()=>expand(alternatives.hidden)
+  panel.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !alternatives.hidden){
+      expand(false)
+      current.focus()
+    }
+  })
+  document.addEventListener('click',event=>{
+    if(!alternatives.hidden && !panel.contains(event.target)) expand(false)
+  })
 }
 function render(p,posts) {
   const img=q('#artwork-preview-img')
