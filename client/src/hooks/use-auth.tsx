@@ -45,15 +45,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Adicionar timestamp para evitar cache do navegador
         const res = await fetch(`/api/user?t=${Date.now()}`);
         if (res.status === 401) {
-          console.log("[AUTH] Usuário não autenticado (401)");
           return null;
         }
         if (!res.ok) {
           throw new Error("Erro ao obter dados do usuário");
         }
         const userData = await res.json();
-        console.log("[AUTH] Dados do usuário recebidos:", userData);
-        console.log("[AUTH] isAdmin:", userData.isAdmin);
         return userData;
       } catch (error) {
         console.error("Erro na autenticação:", error);
@@ -69,14 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return await res.json();
       } catch (error) {
         if (error instanceof Error && /^401\b/.test(error.message)) {
-          throw new Error("Login ou senha incorretos.");
+          throw new Error("Login ou senha incorreta. Tente novamente");
         }
         throw new Error("Não foi possível entrar agora. Tente novamente em instantes.");
       }
     },
     onSuccess: (user: SelectUser) => {
-      console.log("[AUTH] Login bem sucedido, dados do usuário:", user);
-      console.log("[AUTH] isAdmin após login:", user.isAdmin);
       queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Login realizado com sucesso",
@@ -84,23 +79,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         variant: "default",
       });
     },
-    onError: (error: Error) => {
-      toast({
-        title: "Confira seus dados",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
   });
 
   const registerMutation = useMutation({
     mutationFn: async (userData: RegisterData) => {
-      const res = await apiRequest("POST", "/api/register", userData);
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Falha no cadastro");
+      try {
+        const res = await apiRequest("POST", "/api/register", userData);
+        return await res.json();
+      } catch (error) {
+        if (error instanceof Error && /^400\b.*Email já cadastrado/i.test(error.message)) {
+          throw new Error("Este e-mail já está cadastrado. Acesse a aba Login.");
+        }
+        throw new Error("Não foi possível criar sua conta. Confira seus dados e tente novamente.");
       }
-      return await res.json();
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
@@ -108,13 +99,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         title: "Cadastro realizado com sucesso",
         description: `Bem-vindo, ${user.username}!`,
         variant: "default",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Não foi possível criar sua conta",
-        description: "Confira os dados informados e tente novamente.",
-        variant: "destructive",
       });
     },
   });

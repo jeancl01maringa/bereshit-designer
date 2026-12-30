@@ -1,0 +1,175 @@
+.ba-auth {
+  display:flex;
+  isolation:isolate;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:24px;
+  color-scheme:dark;
+  color:#f3f4f8;
+  background:#050507;
+  font:400 13px/19px Inter,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.ba-auth ::selection {background:#1d5cff;color:white}
+.ba-wall {
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+  z-index:-1;
+}
+.ba-grid {
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:10px;
+  padding:12px;
+  height:100%;
+  opacity:.55;
+  transform:perspective(1200px) rotateY(-6deg) rotateZ(5deg) scale(1.28);
+}
+.ba-grid img {width:100%;height:100%;object-fit:cover;border-radius:16px}
+.ba-wall::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center,transparent 0%,rgba(5,5,7,.65) 85%),rgba(5,5,7,.55);
+  backdrop-filter:blur(1px);
+}
+.ba-panel {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:min(448px,100%);
+  padding:32px;
+  gap:24px;
+  border-radius:16px;
+  background:rgba(12,13,16,.5);
+  backdrop-filter:blur(40px);
+  box-shadow:0 24px 64px rgba(0,0,0,.6);
+}
+.ba-brand {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  font-size:18px;
+  font-weight:600;
+  line-height:24px;
+  letter-spacing:-.025em;
+}
+.ba-brand span {
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  width:32px;
+  height:32px;
+  border-radius:12px;
+  color:#fff;
+  background:#1d5cff;
+  font:400 18px/1 "Material Symbols Outlined";
+  letter-spacing:normal;
+}
+.ba-tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  padding:4px;
+  gap:4px;
+  border-radius:20px;
+  background:rgba(17,18,22,.7);
+  border:1px solid rgba(29,31,39,.5);
+}
+.ba-tabs a,.ba-field label,.ba-submit {
+  font:400 13px/18px Inter,sans-serif;
+  letter-spacing:.1px;
+}
+.ba-tabs a {
+  padding:8px 0;
+  text-align:center;
+  border-radius:16px;
+  color:#b8bccb;
+  text-decoration:none;
+  transition:color .15s;
+}
+.ba-tabs a[aria-current] {color:#f3f4f8;background:#17181d}
+.ba-tabs a:hover,.ba-secret button:hover,.ba-recover-link:hover {color:#f3f4f8}
+.ba-panel h1 {
+  font:700 24px/30px Inter,sans-serif;
+  letter-spacing:-.025em;
+  color:inherit;
+  margin:0;
+}
+.ba-form,.ba-field {display:flex;flex-direction:column;gap:16px}
+.ba-field {gap:6px}
+.ba-field input {
+  width:100%;
+  min-width:0;
+  height:41px;
+  font:400 13px/19px Inter,sans-serif;
+  color:#f3f4f8;
+  background:rgba(17,18,22,.75);
+  border:1px solid rgba(29,31,39,.6);
+  padding:10px 16px;
+  border-radius:20px;
+  outline:none;
+}
+.ba-field input::placeholder {color:#999;opacity:1}
+.ba-field input:-webkit-autofill {
+  -webkit-box-shadow:0 0 0 30px #111216 inset!important;
+  -webkit-text-fill-color:#f3f4f8!important;
+}
+.ba-field input:focus {
+  border-color:rgba(29,92,255,.6);
+  box-shadow:0 0 0 2px rgba(29,92,255,.3);
+}
+.ba-secret {position:relative}
+.ba-secret input {padding-right:46px}
+.ba-secret input::placeholder {color:#f3f4f8}
+.ba-secret button {
+  position:absolute;
+  right:3px;
+  top:0;
+  display:grid;
+  place-items:center;
+  width:41px;
+  height:41px;
+  color:#999;
+  border-radius:50%;
+}
+.ba-submit {
+  background:linear-gradient(to right,#0015ff,#1e6bff);
+  padding:12px 24px;
+  border-radius:20px;
+  color:#fff;
+  transition:opacity .15s;
+}
+.ba-submit:hover {opacity:.95}
+.ba-submit:disabled {opacity:.7;cursor:wait}
+.ba-panel :is(a,button):focus-visible {outline:2px solid #6889ff;outline-offset:2px}
+.ba-error {
+  padding:12px 16px;
+  border-radius:20px;
+  background:rgba(239,68,68,.1);
+  backdrop-filter:blur(12px);
+  color:#ef4444;
+}
+.ba-recover {position:absolute;top:100%;left:0;right:0}
+.ba-recover-link {color:#b8bccb;padding:12px}
+.ba-auth:has(.ba-recover) {padding-block:48px}
+@media(max-width:767px) {
+  .ba-grid {grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:639px) {
+  .ba-grid {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:480px) {
+  .ba-auth {padding-inline:16px}
+  .ba-panel {padding:28px 22px}
+}
+@media(max-width:359px),(max-height:620px) {
+  .ba-panel {padding:22px 16px;gap:18px}
+  .ba-form {gap:12px}
+}
