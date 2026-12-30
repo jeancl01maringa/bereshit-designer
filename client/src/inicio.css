@@ -172,9 +172,6 @@ header > nav.max-w-7xl a, .bd-flow-nav a { font-size:14px; line-height:20px; whi
 }
 .mobile-dock,.mobile-all{display:none}
 @media(max-width:767px){
-#categorias #categories-grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px}
-#categorias #categories-grid>.category-card{flex:0 0 125px;scroll-snap-align:start}
-#categories-next-btn{display:flex;right:0;opacity:.9;pointer-events:auto}
 .mobile-all{display:block;align-self:flex-end;font-size:12px}
 #novidades h2{font-size:16px}#novidades h2+p{font-size:11px}
 .mobile-dock{position:fixed;bottom:0;inset-inline:0;z-index:55;display:flex;align-items:center;justify-content:space-around;background:#101115;border-top:1px solid #292a30;padding:0 6px env(safe-area-inset-bottom);color:white;font-size:12px}
@@ -187,10 +184,41 @@ header #header-search-form{display:none}
 header.mobile-search-visible #header-search-form{display:flex;position:absolute;top:100%;left:3%;width:94%;max-width:none;background:#17181d}
 }
 @media(max-width:767px){
-  #categorias #categories-grid{scrollbar-width:none}
+  /* Give the focus outline room inside the scrollport and keep the arrow off the cards. */
+  #categorias #categories-grid {
+    --visible-cards:2;
+    --card-gap:10px;
+    display:flex;
+    gap:var(--card-gap);
+    overflow-x:auto;
+    margin:-4px 54px -4px -4px;
+    padding:4px;
+    scroll-padding-inline:4px;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+  }
+  #categorias #categories-grid > .category-card {
+    flex:0 0 calc((100% - (var(--visible-cards) - 1) * var(--card-gap)) / var(--visible-cards));
+    min-width:0;
+    scroll-snap-align:start;
+  }
+  #categorias .category-card:is(:focus-visible,:active) {
+    outline:2px solid #6889ff;
+    outline-offset:0;
+    box-shadow:none;
+  }
   #categorias #categories-grid::-webkit-scrollbar{display:none;width:0;height:0}
-  #categories-next-btn{width:48px;height:48px;right:4px;top:50%;transform:translateY(-50%);opacity:1;background:#202127;box-shadow:0 2px 12px #0008}
+  #categories-next-btn{display:flex;pointer-events:auto;width:48px;height:48px;right:0;top:50%;transform:translateY(-50%);opacity:1;background:#202127;box-shadow:0 2px 12px #0008}
   #categories-next-btn span{font-size:30px}
+}
+@media(max-width:359px){
+  #categorias .category-card > div:first-child {transform:scale(.85)}
+}
+@media(min-width:480px) and (max-width:639px){
+  #categorias #categories-grid {--visible-cards:3}
+}
+@media(min-width:640px) and (max-width:767px){
+  #categorias #categories-grid {--visible-cards:4}
 }
 @media(hover:none){
   .poster-card.poster-card>div{opacity:0;pointer-events:none}
